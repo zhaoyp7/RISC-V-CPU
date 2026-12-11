@@ -39,6 +39,8 @@
 
 ## 运行与归档
 
+在仓库根目录运行 `python3 final-report/run_experiment.py <测点>`。例如 `rob16` 会冻结基线 RTL、生成该组配置并执行测试，`prf-unbanked` 会额外执行模块专项与串行 `opt`。完整的测点名称可用 `--help` 查看。测量结束后运行 `python3 final-report/record_result.py <测点>` 核验归档并更新[结果汇总](results.md)。对照数据可用 `python3 final-report/record_result.py baseline` 重新核验。
+
 为每个测点生成独立 `cpu_config.sv` 和文件列表，再用同一候选的仿真器跑测试和性能。以下命令假设 `CASE_DIR` 是该测点的绝对目录，已准备好其中的 `filelist.f`，并使用课程 AppImage。
 
 ```sh
