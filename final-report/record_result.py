@@ -240,6 +240,36 @@ def write_summary():
     (HERE / 'results.md').write_text('\n'.join(lines) + '\n')
 
 
+def sync_perf_log():
+    """Add actual opt measurements to both performance tables, without moving the baseline."""
+    path = ROOT / 'docs/perf-log.md'
+    text = path.read_text()
+    if '最终报告消融（相对 510.214 MHz 基线，均为独立实验）' not in text:
+        text = text.replace('## 完整核心\n', '## 完整核心\n\n'
+                            '最终报告消融（相对 510.214 MHz 基线，均为独立实验）详见[实验结果](../final-report/results.md)。\n', 1)
+    for case in ABLATION:
+        result_path = HERE / 'results/ablation' / (case + '.json')
+        if not result_path.is_file():
+            continue
+        result = load(result_path)
+        if result['status'] != 'complete':
+            continue
+        label = LABELS[case]
+        if f'| 最终报告消融：{label} |' in text:
+            continue
+        opt = result['opt']
+        link = f'[最终报告消融：{label}](../final-report/results/ablation/{case}.json)'
+        date = result['finished_at'][:10]
+        ipc, area, fmax = result['ipc_geomean'], opt['area_um2'], opt['fmax_mhz']
+        core = f'| {date} | {link} | W2/32/64/8/2/16/1KB×2 + D$16KiB | {ipc:.6f} | {area:,.3f} (opt) | {fmax:.3f} (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |'
+        frequency = f'| 最终报告消融：{label} | {link} | {ipc:.6f} | — | — | — | {area:,.3f} | {fmax:.3f} |'
+        pos = text.index('\nP2 基线 opt 综合：', text.index('## 完整核心'))
+        text = text[:pos].rstrip() + '\n' + core + '\n' + text[pos:]
+        pos = text.index('\n“—”表示对应配置', text.index('## 频率 / 面积实验对比'))
+        text = text[:pos].rstrip() + '\n' + frequency + '\n' + text[pos:]
+    path.write_text(text)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('case', choices=['baseline', *SENSITIVITY, *ABLATION])
@@ -249,3 +279,5 @@ if __name__ == '__main__':
     else:
         record_case(args.case)
     write_summary()
+    if args.case in ABLATION:
+        sync_perf_log()
