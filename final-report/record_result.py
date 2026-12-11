@@ -96,6 +96,8 @@ def case_evidence(case):
     result = load(directory / 'result.json')
     require(result['status'] in {'complete', 'functional_failure'}, f'{case}: experiment still incomplete')
     require(len(result['correctness']) == 19, f'{case}: incomplete correctness suite')
+    require(set(result['correctness']) == {x.name for x in (ROOT / 'testcases').glob('correctness_*') if x.is_dir()},
+            f'{case}: unexpected correctness cases')
     require(result['latency'] == 10 and result['max_cycles'] == 50000000, f'{case}: unexpected simulation limits')
     require(result['sim_sha256'] == digest(directory / 'build/sim'), f'{case}: simulator hash mismatch')
     require(result['base_commit'] == load(PROFILE)['source_commit'], f'{case}: incorrect baseline revision')
@@ -123,7 +125,9 @@ def case_evidence(case):
     config = subprocess.check_output(['python3', 'tools/config_gen.py', *expected_args, '--stdout'], cwd=ROOT)
     require(config == (directory / 'inputs/verilog/cpu_config.sv').read_bytes(), f'{case}: incorrect generated config')
     for name, detail in result['correctness'].items():
-        log = (directory / f'{name}.log').read_text()
+        log_path = directory / f'{name}.log'
+        require(detail.get('log_sha256', digest(log_path)) == digest(log_path), f'{case}: correctness log changed: {name}')
+        log = log_path.read_text()
         matched = re.search(r'^PASS cycles=(\d+)$', log, re.M)
         if detail['passed']:
             require(matched and detail['cycles'] == int(matched[1]) and 'Results: 1 passed, 0 failed' in log,
@@ -148,6 +152,9 @@ def case_evidence(case):
         result.pop('benchmarks', None)
     result['artifact'] = str(directory.relative_to(ROOT))
     result['changed_rtl'] = sorted(changed)
+    result['testcases_commit'] = subprocess.check_output(['git', '-C', str(ROOT / 'testcases'), 'rev-parse', 'HEAD'], text=True).strip()
+    require(result['testcases_commit'] == subprocess.check_output(['git', 'rev-parse', f'{result["base_commit"]}:testcases'],
+                                                               cwd=ROOT, text=True).strip(), 'Unexpected testcase revision')
     return result
 
 

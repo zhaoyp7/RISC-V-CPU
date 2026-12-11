@@ -2,6 +2,7 @@
 """Build and measure one isolated final-report configuration with the course tools."""
 
 import argparse
+from collections import Counter
 import datetime
 import fcntl
 import hashlib
@@ -194,6 +195,10 @@ def verify_synthesis(path, result):
     def libraries(report):
         return sorted((Path(item['path']).name, item['sha256']) for item in report['libraries'])
     require(libraries(report) == libraries(baseline), 'Synthesis libraries do not match the baseline')
+    def memory_geometry(report):
+        return Counter((x['module'], x['depth'], x['width'], x['area_um2'])
+                       for x in report['area']['sram_instances'])
+    require(memory_geometry(report) == memory_geometry(baseline), 'SRAM instances do not match the baseline')
     for item in report['libraries']:
         require(digest(item['path']) == item['sha256'], f"Library hash mismatch: {item['path']}")
     report_inputs = {str(Path(item['path']).relative_to(ROOT)): item['sha256'] for item in report['inputs']}
@@ -217,6 +222,7 @@ def measure(case):
     if result_path.is_file() and load(result_path)['status'] in {'complete', 'functional_failure'}:
         print('Already measured:', case)
         return
+    previous = load(result_path) if result_path.is_file() else {}
     result = dict(case=case, category=category, status='preparing', started_at=timestamp())
     save(result_path, result)
     try:
@@ -228,29 +234,44 @@ def measure(case):
                            for p in sorted(case_dir.rglob('*')) if p.is_file()}
         tool_inputs = {path: digest(ROOT / path) for path in (
             'Makefile', 'config.mk', 'tools/config_gen.py', 'tools/yosys-wrap.sh', 'scripts/build.py',
-            'scripts/sim.cpp', 'scripts/testcase.py', 'scripts/oj_io.py', 'cpu2026-tools-x86_64.AppImage')}
+            'scripts/sim.cpp', 'scripts/testcase.py', 'scripts/oj_io.py', 'scripts/synth.py', 'scripts/timing.py',
+            'scripts/timing.tcl', 'scripts/fakeram.py', 'scripts/synth_report.py', 'cpu2026-tools-x86_64.AppImage')}
         result.update(base_commit=revision, source_inputs=inputs, generator_args=args, latency=10,
                       max_cycles=50000000, testcase_inputs=testcase_inputs, tool_inputs=tool_inputs, status='building')
         save(result_path, result)
         build = directory / 'build'
-        checked_run(['make', 'build', f'FILELIST={filelist}', f'BUILD={build}', 'JOBS=2'], directory / 'build.log')
-        prune_generated_build_files(directory)
-        result.update(sim_sha256=digest(build / 'sim'), status='simulating', correctness={},
-                      actual_geometry=verify_simulator_geometry(source, build))
+        reusable = (build / 'sim').is_file() and previous.get('sim_sha256') == digest(build / 'sim')
+        reusable = reusable and all(previous.get(key) == result[key] for key in (
+            'base_commit', 'source_inputs', 'generator_args', 'latency', 'max_cycles', 'testcase_inputs', 'tool_inputs'))
+        if not reusable:
+            checked_run(['make', 'build', f'FILELIST={filelist}', f'BUILD={build}', 'JOBS=2'], directory / 'build.log')
+            prune_generated_build_files(directory)
+        correctness = previous.get('correctness', {}).copy() if reusable else {}
+        result.update(sim_sha256=digest(build / 'sim'), status='simulating', correctness=correctness,
+                      actual_geometry=verify_simulator_geometry(source, build), current_test='perf')
         save(result_path, result)
         common = [f'SIM={build / "sim"}', 'LATENCY=10', 'MAX_CYCLES=50000000']
         perf_log = directory / 'perf.log'
-        perf_code = run(['make', 'perf', *common], perf_log)
+        perf_reusable = reusable and perf_log.is_file() and previous.get('perf_log_sha256') == digest(perf_log)
+        perf_code = 0 if perf_reusable else run(['make', 'perf', *common], perf_log)
         if perf_code == 0:
             result['benchmarks'] = read_perf(perf_log, [p.name for p in perf_cases])
+            result['perf_log_sha256'] = digest(perf_log)
+        save(result_path, result)
         for check in suite:
             log = directory / f'{check.name}.log'
+            existing = result['correctness'].get(check.name, {})
+            if existing.get('passed') and log.is_file() and existing.get('log_sha256') == digest(log):
+                continue
+            result['current_test'] = check.name
+            save(result_path, result)
             code = run(['make', 'test', *common, f'Case={check.name}'], log)
             text = log.read_text()
             match = re.search(r'^PASS cycles=(\d+)$', text, re.M)
             result['correctness'][check.name] = dict(exit_code=code, cycles=int(match[1]) if match else None,
-                                                    passed=code == 0 and bool(match))
+                                                    passed=code == 0 and bool(match), log_sha256=digest(log))
             save(result_path, result)
+        result.pop('current_test', None)
         for path, sha in (inputs | testcase_inputs | tool_inputs).items():
             require(digest(ROOT / path) == sha, f'Input changed during experiment: {path}')
         if not all(row['passed'] for row in result['correctness'].values()) or perf_code != 0:
