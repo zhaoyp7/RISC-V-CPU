@@ -8,9 +8,11 @@ import matplotlib
 
 matplotlib.use('Agg')
 matplotlib.rcParams['svg.fonttype'] = 'none'
+matplotlib.rcParams['svg.hashsalt'] = 'risc-v-cpu-parameter-sensitivity'
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 
+from record_result import write_summary
 from run_experiment import load, require, SENSITIVITY
 
 
@@ -46,10 +48,10 @@ def make_figure():
             if index:
                 records.append((title, str(parameter), name, ipc, status))
             values.append(ipc if ipc is not None else float('nan'))
-        positions = list(range(len(points)))
-        axis.axhline(w2, color='#939aa6', linestyle='--', linewidth=.9, label='High W2 baseline')
-        axis.plot(positions, values, marker='o', color='#136c78', linewidth=1.7, label='Measured IPC')
-        axis.set_xticks(positions, [str(p[0]) for p in points])
+        positions = [parameter for parameter, _, _ in points]
+        axis.axhline(w2, color='#939aa6', linestyle='--', linewidth=.9)
+        axis.plot(positions, values, marker='o', color='#136c78', linewidth=1.7)
+        axis.set_xticks(positions)
         axis.set_title(title, loc='left', fontsize=12, fontweight='bold', pad=8)
         axis.set_xlabel(xlabel, fontsize=9)
         axis.set_ylabel('IPC (geomean)', fontsize=9)
@@ -64,18 +66,17 @@ def make_figure():
         low, high = axis.get_ylim()
         axis.set_ylim(low, high + (high - low) * .14)
     fig.suptitle('RISC-V CPU parameter sensitivity', fontsize=15, fontweight='bold')
-    fig.savefig(HERE / 'sensitivity.svg')
+    svg = HERE / 'sensitivity.svg'
+    fig.savefig(svg, metadata={'Date': None})
+    plt.close(fig)
+    svg.write_text(''.join(line.rstrip() + '\n' for line in svg.read_text().splitlines()))
     cache_off = results['cache-off']
     records.append(('Cache configuration', 'off', 'cache-off', cache_off.get('ipc_geomean'), cache_off['status']))
     with filename.open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['parameter', 'value', 'configuration', 'ipc_geomean', 'status'])
         writer.writerows(records)
-    summary = HERE / 'results.md'
-    marker = '![发射宽度、ROB、PRF 和缓存容量的 IPC 趋势](sensitivity.svg)'
-    text = summary.read_text()
-    if marker not in text:
-        summary.write_text(text.replace('## 参数敏感度\n\n', '## 参数敏感度\n\n' + marker + '\n\n', 1))
+    write_summary()
 
 
 if __name__ == '__main__':

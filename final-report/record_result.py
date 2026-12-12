@@ -191,12 +191,17 @@ def write_summary():
     results = {data['case']: data for path in (HERE / 'results').glob('*/*.json') if (data := load(path))}
     cases = [*SENSITIVITY, *ABLATION]
     total = len(cases)
+    failures = sum(result['status'] == 'functional_failure' for result in results.values())
+    outcome = f'其中 {failures} 个配置功能未通过，已归档失败证据。' if failures else ''
     lines = ['# 最终实验报告实验结果', '',
-             f'新增测点已记录 **{len(results)}/{total}（{len(results) / total:.0%}）**。测点含功能失败但已完整复核并归档的配置。'
+             f'新增测点已记录 **{len(results)}/{total}（{len(results) / total:.0%}）**。{outcome}'
              '每个新增测点有独立提交。测量条件和归档方式见[实验计划](README.md)，复用证据见[基线数据](baseline.json)。',
-             '', '## 参数敏感度', '',
-             '| 配置 | 正确性 | IPC 几何平均 | 相对高 W2 | 数据 |',
-             '| --- | ---: | ---: | ---: | --- |']
+             '', '## 参数敏感度', '']
+    if (HERE / 'sensitivity.svg').is_file():
+        lines.extend(['![发射宽度、ROB、PRF 和缓存容量的 IPC 趋势](sensitivity.svg)',
+                      '', '[趋势图数据 CSV](sensitivity.csv)', ''])
+    lines.extend(['| 配置 | 正确性 | IPC 几何平均 | 相对高 W2 | 数据 |',
+                  '| --- | ---: | ---: | ---: | --- |'])
     for label, key in [('高 W2 基线', 'high_w2'), ('高 W1（CDB2）', 'high_w1')]:
         ipc = reference[key]['ipc_geomean']
         lines.append(f'| {label} | 19/19 | {ipc:.6f} | {percent(ipc, base_ipc)} | 同源复用 |')
@@ -215,10 +220,11 @@ def write_summary():
                   '变化统一按 **撤除版 ÷ 最终版 − 1** 计算。吞吐估计为 IPC × opt 频率。', '',
                   '| 配置 | IPC | opt MHz | 面积 µm² | 吞吐估计 | IPC / 频率 / 面积变化 | 数据 |',
                   '| --- | ---: | ---: | ---: | ---: | --- | --- |'])
-    for case, label, data, detail in [
+    comparisons = [
         ('baseline', '最终版', high, '同源复用'),
         ('cdb', '撤掉 CDB 提示专用相位寄存器', reference['no_cdb_phase_copy'], '同源复用'),
-    ] + [(case, LABELS[case], results.get(case), result_link(results[case]) if case in results else '待测') for case in ABLATION]:
+    ] + [(case, LABELS[case], results.get(case), result_link(results[case]) if case in results else '待测') for case in ABLATION]
+    for case, label, data, detail in comparisons:
         if data is None or 'opt' not in data:
             lines.append(f'| {label} | — | — | — | — | — | {detail} |')
             continue
@@ -227,6 +233,14 @@ def write_summary():
         change = '—' if case == 'baseline' else ' / '.join([percent(ipc, base_ipc), percent(fmax, base_opt['fmax_mhz']),
                                                              percent(area, base_opt['area_um2'])])
         lines.append(f'| {label} | {ipc:.6f} | {fmax:.3f} | {area:,.3f} | {ipc * fmax:.3f} | {change} | {detail} |')
+    lines.extend(['', '### opt 面积分项（µm²）', '',
+                  '| 配置 | 组合逻辑 | 时序逻辑 | SRAM |',
+                  '| --- | ---: | ---: | ---: |'])
+    for _, label, data, _ in comparisons:
+        if data is not None and 'opt' in data:
+            opt = data['opt']
+            lines.append(f'| {label} | {opt["combinational_area_um2"]:,.3f} | '
+                         f'{opt["sequential_area_um2"]:,.3f} | {opt["sram_area_um2"]:,.3f} |')
     lines.extend(['', '## 逐 benchmark IPC', '',
                   '原始指令数、周期数和正确性结果随各测点 JSON 提交。', '',
                   '| 配置 | median | multiply | qsort | rsort | towers | vvadd |',
