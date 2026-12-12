@@ -68,7 +68,7 @@ def make_figure():
     cache_off = results['cache-off']
     records.append(('Cache configuration', 'off', 'cache-off', cache_off.get('ipc_geomean'), cache_off['status']))
     with filename.open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['parameter', 'value', 'configuration', 'ipc_geomean', 'status'])
         writer.writerows(records)
     summary = HERE / 'results.md'
