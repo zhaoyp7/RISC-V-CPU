@@ -1,0 +1,393 @@
+{
+  "case": "mul-plain-add",
+  "category": "ablation",
+  "status": "complete",
+  "started_at": "2026-12-12T00:23:22+08:00",
+  "base_commit": "e66c0274bb089f93e5af3c74737278f782f054a8",
+  "source_inputs": {
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/rv32_defs.sv": "7afeee753e46e35fc8b88b6926d98815dc2674b2fd541e461c5dc28b58b1fbe2",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/cpu_config.sv": "438e66e6183a721296ab13b4b384f9a5f00b90036cae9ad2652080e5559184df",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/if_defs.sv": "19aa1fe56b1aa48bc88cf4cf2d59b0b4e778cd8a6ee4a1e1b0b978574a82ac01",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/alu.sv": "05d97d01b2db323659161d489aa59e8855a77beec0d2073f81e6d4aebba7d41f",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/divider.sv": "8eea7485c4a1a7dacfe31aa910dbaa2f371e66e50f6d9bf38e4934f24f1b8c77",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/prf.sv": "3080ac537fd0f22c4a6a88795500de7d7bf9699aaa510d1035a448b8970f1e6a",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/cdb.sv": "4f39532cabf5a3195e5ef9b305ab288b8054cda0b4b9b43fbfff2656511c0611",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/issue_queue.sv": "e4af7283a241d45dad5c6601f28967039697949040b4ed6605fd1791cbcccf07",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/lsq.sv": "e94182de86abadfff6c04cc61fc385c455e4ab7c3fe72064ca8f29d833860345",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/lsu.sv": "4fcad3f3a7bef6eadb9cc639bb2297a37eef641aae5a1f4c691640c73b0e0c21",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/backend_ooo.sv": "133ba63ce4d14f3a7b3be96eaebcdd1ef009bcf329e0c1e186c89232d0a12b53",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/pc_unit.sv": "ccabb3b23d0d95073642d0bc9f82be82f839281e885a9184e782791509bc78bf",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/bpu.sv": "349d5b35c0bd439840a87436f3f3753ff074d9f4dde625649c74744285d28c60",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/icache_pipe.sv": "a3ecd9a9768234d17d1cb348bb5ec291e3264b92e0072261924687ba5879bdfc",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/decoder.sv": "d4952c1c9a84f6a0f67330b920669f35a298021ca94c20c85e312d16dde32af4",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/rename.sv": "93ad342e0a43a847293ff25dc0c1b5df0e5fed3910f55092548e862d9f1d1a69",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/commit.sv": "8ae98aff82c88dfb5afd9621d9135e989dd57b7245d7fefc86356da07501e5d2",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/rob.sv": "1b7f8babcf96331426c0da20d0730764a96b4a92f46ddada40859e4343bf8727",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/frontend_ooo.sv": "855945e2348de8bb8c06116505c645ba41ccc921ec7fc0ccdd5b6d92fedb715a",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/core_ooo.sv": "2ce39f03d5392256f4dc658f657793ff6c65ba49cddd428e66abbe134e6febe8",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/mem_subsystem.sv": "b3aa825a87b768691cc7e729d72b1c46d5801709422c41455dd9a759e66e818f",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/axi_mem_if.sv": "0267cc83856ae434736faf27c1413043d9a0940c893ca4149e5804e3a46babe3",
+    "build/final-report-experiments/ablation/mul-plain-add/inputs/verilog/student_top_ooo.sv": "5bbe13226f037945d22bd047de735dc17487004795c210b44899aa754ddc9ce8",
+    "scripts/ram/sram_fakeram.sv": "c0a2389d5c3211fbd2fbca22a2e2e86edc38eafa9260407d72a55841274098cc"
+  },
+  "generator_args": [
+    "--issue-width",
+    "2",
+    "--rob",
+    "32",
+    "--prf",
+    "64",
+    "--dcache-enable",
+    "1",
+    "--dcache-index-bits",
+    "2",
+    "--dcache-ways",
+    "2",
+    "--line-cache-enable",
+    "1",
+    "--line-cache-index-bits",
+    "9"
+  ],
+  "latency": 10,
+  "max_cycles": 50000000,
+  "testcase_inputs": {
+    "testcases/correctness_add_to_100/expected.txt": "cae8934a441243980ca44aadcdf5e70da43aff4b901e7d53b6f17b479ec4986e",
+    "testcases/correctness_add_to_100/metrics.json": "35ff78a2987c4cfab22b4f684e01a7a5c8b5bfed778c1d9c6ae7d9b3ea57f2d0",
+    "testcases/correctness_add_to_100/program.S": "a728aea606d3513b9b7066471761da1756a142ddf6cdee2b411fcc530d96b3de",
+    "testcases/correctness_add_to_100/program.data": "24152a4791d002c691e1aa12cc811e391fb4015c9da27a1201d72eb3ac50a7d5",
+    "testcases/correctness_array_test1/expected.txt": "181210f8f9c779c26da1d9b2075bde0127302ee0e3fca38c9a83f5b1dd8e5d3b",
+    "testcases/correctness_array_test1/metrics.json": "af786a422c973dc78003b63b8a7877f62143cf9806e39ae96b56dd552d5c3d47",
+    "testcases/correctness_array_test1/program.S": "11bed2284dc48612530faede245ed031c22fccf826a20929861648f970da1310",
+    "testcases/correctness_array_test1/program.data": "d381d0d150082d2188b9ff73abbac2da13ffddc8438a83e89a2ccb4a4b8ed43c",
+    "testcases/correctness_array_test2/expected.txt": "0e55092af0746630c98d1b2e0d960617c33f8ea7b55739fd18cb7cd5342a28ca",
+    "testcases/correctness_array_test2/metrics.json": "745d77f454bcf283ce9e3d23599bc7f2d2dd8cce3204afacf9efcdd3810283a7",
+    "testcases/correctness_array_test2/program.S": "d1d0bd76158bff42e8f76af69f4de4e1ed925e4a204db6854142fd6d072968e2",
+    "testcases/correctness_array_test2/program.data": "9ff2cc83c0d1f73fcf55d598f950d286c57a4843455de8f20d65dd25d0ce3386",
+    "testcases/correctness_basicopt1/expected.txt": "94357f63ecbc9f2a794d70f4d95b4a0db358191b6ae02fe472d240e367467503",
+    "testcases/correctness_basicopt1/metrics.json": "02b852bb08dbd2deb762d37d6847681cdb2cd63e3e701729d19c7781fb0f2ebc",
+    "testcases/correctness_basicopt1/program.S": "ea92f1c6762fab95efd00815d3a1f439b7e89b6636314543ba5356ec545cafcd",
+    "testcases/correctness_basicopt1/program.data": "5e4c5b252f013d38c8489d904af8d671bb22f692ca337c144e6310aceacc8ac6",
+    "testcases/correctness_bulgarian/expected.txt": "d8a4344b811f6eda0a52f8a81366eff32fe57a10f597a33214cff788ff271efc",
+    "testcases/correctness_bulgarian/metrics.json": "1e6293c084bd199cffc4e10916a394d5a497f988c6748c7494dd50308e4aee22",
+    "testcases/correctness_bulgarian/program.S": "0bb743ce5780e29f6ed59b48f84c12e357cbd4597dac6f58c162b47d971424de",
+    "testcases/correctness_bulgarian/program.data": "9a07c05b0ae3202e94475a38f7140eb531a4d32b1b945aca05f2588e624b2024",
+    "testcases/correctness_expr/expected.txt": "748ea33db356501af68a9e37a1583cfa57192a894aab2a692c5475f031d1e81a",
+    "testcases/correctness_expr/metrics.json": "e7f615114f5a1643acdc3c18bedbc3b574e19d93216a94c6a15054990e61c620",
+    "testcases/correctness_expr/program.S": "796b78557125228512b25b59c298610866eff1c7540f4c402830a4a9e12e8f6a",
+    "testcases/correctness_expr/program.data": "ee9a0e41ec4829a9794cf1a81d14c12565fab5e909811e8832e0710b27d01db2",
+    "testcases/correctness_gcd/expected.txt": "2093474895a9cef09980364d47d6a01723022d4a6617503302ea3f24274eb339",
+    "testcases/correctness_gcd/metrics.json": "80703d586ada8d7b6ec0e5634dbf1def755063ae330f0e81605ce7e7a531d972",
+    "testcases/correctness_gcd/program.S": "27e82583c53d2fa4fe92ede2251a1bb17ce4b2bd5789f3fc1d0b1195a6ff6448",
+    "testcases/correctness_gcd/program.data": "2832face4ed1c64c2df75559c7004eaed97f094289017fe4538e6f553fd5f3bc",
+    "testcases/correctness_hanoi/expected.txt": "58f324108d121cf6db3f474460cddae0deb18ed351e863a00cf32b39c20387cd",
+    "testcases/correctness_hanoi/metrics.json": "4802d09661d07c904bddc18e5205635a83467020c381244177c08b2c140ce42b",
+    "testcases/correctness_hanoi/program.S": "1314b2e9c58f74090f4f05e6c99a15745d3805595532ca0a97f9f49ff2092c33",
+    "testcases/correctness_hanoi/program.data": "03dfa3f2eeeb6f27d77b79c4a2d2cda6a8d7d2ac8644b3e55e95b378185b672c",
+    "testcases/correctness_lvalue2/expected.txt": "f0448ca7d8645d6c1d4902a2c058a37abfc44f1de59ab54163c80faaf72f6a4c",
+    "testcases/correctness_lvalue2/metrics.json": "7989fd3c8002e3ffaa79b2bd6693f5b69a924551bfb6ac6bb25899dc18986db8",
+    "testcases/correctness_lvalue2/program.S": "f4dd895eeeb07179ce171753832681fd98c86bfec693e91241be22f73111aa0f",
+    "testcases/correctness_lvalue2/program.data": "57a0671f3d6a1120ce997ec6f75393dba3e3154fb0e0e55f5bf1cb3fb97f47b1",
+    "testcases/correctness_magic/expected.txt": "e595be81bf15aa95763adb4fc0ba525bbed1971cf5fccdf3a946cd37025fb2c9",
+    "testcases/correctness_magic/metrics.json": "e029e7ac79a3743d4977fb526343e0c9649ee0fd3f3bca3b0d5ebdf06b1303a9",
+    "testcases/correctness_magic/program.S": "4f4434389a3d695610eef803fc11e32f04d6cd44430d748a38142f8e1ca3c675",
+    "testcases/correctness_magic/program.data": "f9ea5c54749673c9fcf01332e79dcf9c51105cd7700b5378f821d51d5e37dda5",
+    "testcases/correctness_manyarguments/expected.txt": "673650f936cb3b0a2f93ce09d81be10748b1b203c19e8176b4eefc1964a0cf3a",
+    "testcases/correctness_manyarguments/metrics.json": "b91488a5e6a54abc41bf9be9cb2c9621811162759cfc454e054bf5aafb4379d4",
+    "testcases/correctness_manyarguments/program.S": "a88837bbfd579c7602010100ae8f256d175638feb7e6652519aed42163ed16f0",
+    "testcases/correctness_manyarguments/program.data": "cf9f63ef9174bbe8e1a60999ee14c8e301053caf5ddd18a0b28c82c87c3a78ad",
+    "testcases/correctness_multiarray/expected.txt": "e623772cc677b6536e0545bc9870ad53a37b5cf0187fcc9851641b52344c7ee8",
+    "testcases/correctness_multiarray/metrics.json": "61b829f12e1b99c6761571e5fe462ff2dd24a15490fdf28d6ba9e2359f8ca2b6",
+    "testcases/correctness_multiarray/program.S": "596e34004f3b437f812a3c05aafcf4453e54f56c0f6ca1ea84987c053e640d6c",
+    "testcases/correctness_multiarray/program.data": "5095fa12e0a3523fe4e6ae844f8b947053eefbdde71e17d950092e974da41a3b",
+    "testcases/correctness_naive/expected.txt": "969eeff1eaac226a228cc61503effa46ea87d872ef3174365befc7c36ffa3c48",
+    "testcases/correctness_naive/metrics.json": "b91488a5e6a54abc41bf9be9cb2c9621811162759cfc454e054bf5aafb4379d4",
+    "testcases/correctness_naive/program.S": "392768dee8f7afe6bdc80a5e19d34b81c53333fe94771b6f68c3d07de69dc7c4",
+    "testcases/correctness_naive/program.data": "f273375cd8450b29b1ce8b556206d594a0db6ecf24946aca923ec55179d117e9",
+    "testcases/correctness_pi/expected.txt": "f7dbab4769334b25f2b4c0606fef276da29bc7477cc15f51f0967a6e477e7c94",
+    "testcases/correctness_pi/metrics.json": "f15165f85a21bf4e199138d3077a0d01f58ac369a397936f4aaac6832e47542d",
+    "testcases/correctness_pi/program.S": "726a6faa552e1ee9efa2a380ee5a5f6228d933f44355f74813eb7f5fcc8dc923",
+    "testcases/correctness_pi/program.data": "c045bbfa2b961a149ffee068e2e0bc9d2ac49b42562a8fb6f9c0247ac5ab611b",
+    "testcases/correctness_qsort/expected.txt": "ce516e29a2ccfe4bab40e4e6adab7661cd695680482c00b1faa738fc0df62698",
+    "testcases/correctness_qsort/metrics.json": "4f208b834bdb1876b3c12b3b953a37b1934a0417c299077cfdba3fa44f9c4019",
+    "testcases/correctness_qsort/program.S": "07fc9095059c7f8938b1a8b6f8014e200dac4bd6e51869e595a9b9578a39e5a0",
+    "testcases/correctness_qsort/program.data": "f9058b9186a38d3d05edf5b2664a224cf0b72aa3e2acafabf594ce15e53ab5f0",
+    "testcases/correctness_queens/expected.txt": "9efe5a55840d37eb5db13a22ccab7e8f9867c982d1f7d18313c63fa0aa1c801b",
+    "testcases/correctness_queens/metrics.json": "b70029c4706774ea6ec7c58f500a590530724e870459cd3c5f6721d57b0ee4d4",
+    "testcases/correctness_queens/program.S": "7747183ce5ef549cd09aec7e2169e8ecae2e3d60860410a88e6361fefbb97a6a",
+    "testcases/correctness_queens/program.data": "0f3ba005f9593ec97f6c9ec020ebb5dac410bee65d266ae2d6fcb604ae06d60c",
+    "testcases/correctness_statement_test/expected.txt": "7ea9844ae84eccbf55e8330640865e36c43521e45a1baec24233327aab7e6595",
+    "testcases/correctness_statement_test/metrics.json": "0c73650082fac298f3b821c9016aa8b5c0d94a2a3485bdec59c0e8fd5e5e0b38",
+    "testcases/correctness_statement_test/program.S": "ce050d9e31c5e8a88a037a88a56c16e81634621e4d6798e4f75a682d544c9a28",
+    "testcases/correctness_statement_test/program.data": "4b859a528ad74856d9d674c05ccc58684a9691c0e654f27b798695e64be953bc",
+    "testcases/correctness_superloop/expected.txt": "e726b440cc164001999e718b51780d80314709efe06e7857282377be9111127b",
+    "testcases/correctness_superloop/metrics.json": "f42c4c1eb51bcbe7657686ba0844035200b0a96904913aedb87b5b5d23ce0ba7",
+    "testcases/correctness_superloop/program.S": "d70c8c73c35335d163d8a383c620a7afb4dd47a6023bf2b28b8d0b3dd953550a",
+    "testcases/correctness_superloop/program.data": "652f925c742d2c30e676c0804fd427242d91d122e956742295149fb128b907b3",
+    "testcases/correctness_tak/expected.txt": "aaeeefc8f66b433fc4079c06b096c2d63fb9e012d5038eeb8d35cbb9d2110d84",
+    "testcases/correctness_tak/metrics.json": "8acf4fa10c3b1497e8f05529d0785c75d3d25ee2d4b51c301c1be5f4881b42b1",
+    "testcases/correctness_tak/program.S": "cc52c30fc33bd1755641e831721dc98355e7685b5f212442e23d17dfe8deff55",
+    "testcases/correctness_tak/program.data": "22195f73a3f82d5d317fa9119c105878c2be4d5e0c640028f6c3d5b577cfdfda",
+    "testcases/perf_median/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_median/metrics.json": "cea9403970ed3486e6f41c0695d68e135bcb97555e7d199cce3e8741b64ab508",
+    "testcases/perf_median/program.S": "1dc48807ca4a68875a0108192a4fa15a346d119e0bbf894f1199e49a05fde25a",
+    "testcases/perf_median/program.data": "94b9f9dda2be384dd56d8871e5b1f156ac8aea739f20ab49c33357dc4f3be917",
+    "testcases/perf_multiply/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_multiply/metrics.json": "d4931e6a1241cc62d226c154901ff403e0254a64b130622f6fbaafcc0977ef67",
+    "testcases/perf_multiply/program.S": "9212fca749832078fcf6c54d09720fe1e58f27847d18cf1c0c7adfbe2f152f95",
+    "testcases/perf_multiply/program.data": "ffd81f8c9fb75737575528f87f8398980b8ba341e9b52d13a7e72d49a95cf9ce",
+    "testcases/perf_qsort/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_qsort/metrics.json": "a3d973d38d3b5f5e220b865c50035a82da9f943f7ac4042facc308a1f52567eb",
+    "testcases/perf_qsort/program.S": "fd8d5e2ce85a321ed223a0b8f1a96d75a37a0331005d48bcd998353e51488943",
+    "testcases/perf_qsort/program.data": "724e77c16cc499a27b39a7ba2c6497e8f251e5b1f921c628152e38e64bc689df",
+    "testcases/perf_rsort/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_rsort/metrics.json": "5cd55b6fa51ec8b3e2346dc6605e4a4d7d62f7e8aa024bfc45093a56488b7d7c",
+    "testcases/perf_rsort/program.S": "94c93cda0030fa3eceb9552534813d052980378e4ea6242c08d9e8334149dd7b",
+    "testcases/perf_rsort/program.data": "e51033effdebdbecbe9527384311c7e6c29ae9dc7779ee4122fd964d4f2b838f",
+    "testcases/perf_towers/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_towers/metrics.json": "7f7e099f999b0b21a12ce16dc9f16c3cadcfa88c0339e5ef037b0844ec902f7d",
+    "testcases/perf_towers/program.S": "7275b20f7cc7c404e5b1e857904eff53e1a5fad750930cc8b28e2973662eb85b",
+    "testcases/perf_towers/program.data": "419ae4f1e80efd4b045afccffefa59cad6bf9395ebd54f947391f6f74f72063e",
+    "testcases/perf_vvadd/expected.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "testcases/perf_vvadd/metrics.json": "2de758238dc05f6bbc2ebe12a2c8237128be1df911224147757b87f45d3633c7",
+    "testcases/perf_vvadd/program.S": "8408ffec4c95ab72ef121a642f1d71ecf716c6505f7c1f7b0144b4149ce4a669",
+    "testcases/perf_vvadd/program.data": "cb55a0bbc86377fbd49a1de4fe0dbec250b40c74a407c303f6bba1b391caffae"
+  },
+  "tool_inputs": {
+    "Makefile": "d1af2b27fcc16b8b48761d5d670c4ef71da41e7c611387d382c5cb686f9c20e9",
+    "config.mk": "3493578399f596bd741c9df432b14196e4871548565739254ea31ec8d6de99f0",
+    "tools/config_gen.py": "2997a20f704bd0772663dea694429952c273d898396d94bcedb9f7413ff8801d",
+    "tools/yosys-wrap.sh": "c41cadaecca9b51c42f18c9143c9d19d2df65302879a8ed7471002ff66b3a9ae",
+    "scripts/build.py": "53a696ea526986a67e5affeab447e81378d61eeedce3fb37b92a45fb16318a8b",
+    "scripts/sim.cpp": "8dc91fce4c30e48b2caa73d62fc2fa89f71b3d938bf53bb622efa5d0572836ec",
+    "scripts/testcase.py": "1bb479d37cac7d1f26aa1a016538429212ac49ed8ce7e73e5b56396f3d8c84f3",
+    "scripts/oj_io.py": "6c2930aeabec7abfe7c9d2ba649877ae4d192bb394cbf4f4e7a34c1093878cd6",
+    "scripts/synth.py": "34c3a8e9a7cab599c0f26e600d51e4e64b32c12bfbe2cd598b529058c4507c08",
+    "scripts/timing.py": "576be0b8273c7ee3616a414b759fc158634b9138500f61f2ea8db0fd133e5f3f",
+    "scripts/timing.tcl": "dc8314b75f29ef1ae483ece9d2dbbac076a4d0dd50bee6d9273f4a78c601b484",
+    "scripts/fakeram.py": "bcad1312d66d279e22c932fc548cb5aaf3ab0f795e6fcf15115e393ac87dcc21",
+    "scripts/synth_report.py": "e1f3967cb64786a73f112ccf17a29091cbcb094a55612285a19d09946a249924",
+    "cpu2026-tools-x86_64.AppImage": "49d9180387701ab2d35d0f706b153dbf06ac81defd22c39e010cd9c7a2020fa6"
+  },
+  "sim_sha256": "3100117dbc6e405dbbf66a07dd229f4b885925cebcc73e6332380861c70b9431",
+  "correctness": {
+    "correctness_add_to_100": {
+      "exit_code": 0,
+      "cycles": 368,
+      "passed": true,
+      "log_sha256": "ba1db8a7f1f4e4b8c119d35e3d1916cddc6ae3a29fb2b391579fe71f04ed1b03"
+    },
+    "correctness_array_test1": {
+      "exit_code": 0,
+      "cycles": 546,
+      "passed": true,
+      "log_sha256": "50e5baa72d30c35877d1c448b176ae83cd52709c304df068624f2b5c1ba71e62"
+    },
+    "correctness_array_test2": {
+      "exit_code": 0,
+      "cycles": 609,
+      "passed": true,
+      "log_sha256": "c2dbec50e672b545343776a77cc7686ee3ecf43bacf085f3ac2449e39816203a"
+    },
+    "correctness_basicopt1": {
+      "exit_code": 0,
+      "cycles": 461303,
+      "passed": true,
+      "log_sha256": "bde111dd978874abefc23c63bde1083f15091415994d089110176e85de73b5db"
+    },
+    "correctness_bulgarian": {
+      "exit_code": 0,
+      "cycles": 200904,
+      "passed": true,
+      "log_sha256": "7521f56f1c1e49480ed294cd2ad9cf2b711f55f3929bd561549138113c7343c9"
+    },
+    "correctness_expr": {
+      "exit_code": 0,
+      "cycles": 642,
+      "passed": true,
+      "log_sha256": "64c29b2bb46ddcbfb3f4542517b7e8b7879e1e2878242e0ed067b726c0c5a632"
+    },
+    "correctness_gcd": {
+      "exit_code": 0,
+      "cycles": 591,
+      "passed": true,
+      "log_sha256": "8d33b54b7ae3ef3005b3021cda6b1858c0eecc16b60112d835b5b77236c149cc"
+    },
+    "correctness_hanoi": {
+      "exit_code": 0,
+      "cycles": 4738,
+      "passed": true,
+      "log_sha256": "aa306c2eef95bbe27035dec0f9ee74590424745e65895f52ea32c946af5f92c9"
+    },
+    "correctness_lvalue2": {
+      "exit_code": 0,
+      "cycles": 308,
+      "passed": true,
+      "log_sha256": "cf601225bc9811fc4768a9aefd271347c2743a762f2a7433f22ed0e59961944b"
+    },
+    "correctness_magic": {
+      "exit_code": 0,
+      "cycles": 386000,
+      "passed": true,
+      "log_sha256": "2b1311b57513053c99b40d7295a18dcfc6842b96a993d88e19fc07ddfe3afce8"
+    },
+    "correctness_manyarguments": {
+      "exit_code": 0,
+      "cycles": 277,
+      "passed": true,
+      "log_sha256": "f961abbb007756769b2615eb71b54a7011dcdb37ddd72ae5064386c4944f661d"
+    },
+    "correctness_multiarray": {
+      "exit_code": 0,
+      "cycles": 1846,
+      "passed": true,
+      "log_sha256": "c2594d77af656bbb9aa1bce2dc61f429290843e45d3a9e761e79800dab568e5f"
+    },
+    "correctness_naive": {
+      "exit_code": 0,
+      "cycles": 296,
+      "passed": true,
+      "log_sha256": "27e8f2347d63649e8347c2b0ea659abc9bea8f58d67674349ef5cc6a968ab274"
+    },
+    "correctness_pi": {
+      "exit_code": 0,
+      "cycles": 20851373,
+      "passed": true,
+      "log_sha256": "afc7d170f6478449c52e6435b7e41f408d86e750912982935c83ebb0875e46b6"
+    },
+    "correctness_qsort": {
+      "exit_code": 0,
+      "cycles": 750547,
+      "passed": true,
+      "log_sha256": "ec2b4f7410cbabe3fa634cae3293c9ce6521dbccaa700d9101e25cb02cc05e43"
+    },
+    "correctness_queens": {
+      "exit_code": 0,
+      "cycles": 245786,
+      "passed": true,
+      "log_sha256": "ace52b3e6e110f9be97e208e672ee0a5bca1726496de39ebd864bcc8ec729d64"
+    },
+    "correctness_statement_test": {
+      "exit_code": 0,
+      "cycles": 1200,
+      "passed": true,
+      "log_sha256": "5a18e3b2aea1c921115a5d4d9de9e73fe315a0cdf728af3d7aa29980285483ab"
+    },
+    "correctness_superloop": {
+      "exit_code": 0,
+      "cycles": 409181,
+      "passed": true,
+      "log_sha256": "abb069e717b57577197e6cf37bc498ef5bf5b7410c70950bdc211f347f4267cc"
+    },
+    "correctness_tak": {
+      "exit_code": 0,
+      "cycles": 1134239,
+      "passed": true,
+      "log_sha256": "25953306d63ca94736b4c02446094562e1a16783dc4d13bdaa1fee17b4cf3ef7"
+    }
+  },
+  "actual_geometry": {
+    "rob_entries": 32,
+    "prf_words": 64,
+    "line_cache_lines": 512
+  },
+  "benchmarks": [
+    {
+      "case": "perf_median",
+      "instructions": 6961,
+      "cycles": 8277,
+      "ipc": 0.8410051951190045
+    },
+    {
+      "case": "perf_multiply",
+      "instructions": 21722,
+      "cycles": 17847,
+      "ipc": 1.217123326049196
+    },
+    {
+      "case": "perf_qsort",
+      "instructions": 139900,
+      "cycles": 151321,
+      "ipc": 0.924524685932554
+    },
+    {
+      "case": "perf_rsort",
+      "instructions": 195719,
+      "cycles": 131992,
+      "ipc": 1.482809564216013
+    },
+    {
+      "case": "perf_towers",
+      "instructions": 5278,
+      "cycles": 5703,
+      "ipc": 0.9254778186919166
+    },
+    {
+      "case": "perf_vvadd",
+      "instructions": 4524,
+      "cycles": 3227,
+      "ipc": 1.4019212891230244
+    }
+  ],
+  "perf_log_sha256": "47fd758e78134fbb96e2c7884677bb9af8aba52b62a11424976348d87cce59f8",
+  "ipc_geomean": 1.1050225312414483,
+  "opt_started_at": "2026-12-12T00:46:50+08:00",
+  "opt": {
+    "logic_area_um2": 25944.249779999634,
+    "sequential_area_um2": 7951.17384,
+    "combinational_area_um2": 17993.07593999963,
+    "sram_area_um2": 6686.215365999992,
+    "area_um2": 32630.465145999628,
+    "fmax_mhz": 483.0188679245283,
+    "minimum_period_ns": 2.0703125,
+    "critical_paths": [
+      {
+        "startpoint": "_488901_/QN",
+        "endpoint": "_491589_/D",
+        "slack_ns": -0.06996,
+        "arrival_ns": 2.014,
+        "required_ns": 1.944
+      },
+      {
+        "startpoint": "_488901_/QN",
+        "endpoint": "_491461_/D",
+        "slack_ns": -0.06834,
+        "arrival_ns": 2.013,
+        "required_ns": 1.944
+      },
+      {
+        "startpoint": "_488901_/QN",
+        "endpoint": "_487830_/D",
+        "slack_ns": -0.06701,
+        "arrival_ns": 2.027,
+        "required_ns": 1.9599999999999997
+      },
+      {
+        "startpoint": "_488901_/QN",
+        "endpoint": "_486981_/D",
+        "slack_ns": -0.067,
+        "arrival_ns": 2.027,
+        "required_ns": 1.9599999999999997
+      },
+      {
+        "startpoint": "_488901_/QN",
+        "endpoint": "_486945_/D",
+        "slack_ns": -0.067,
+        "arrival_ns": 2.027,
+        "required_ns": 1.9599999999999997
+      }
+    ],
+    "report_sha256": "27d625bf10e46607d63d6185ebe04c8bc9bb9fb70874d6a5ac0530ef7f3770ac",
+    "tools": {
+      "yosys": "Yosys 0.63 (git sha1 70a11c6bf, g++ 13.3.0-6ubuntu2~24.04.1 -fPIC -O3)",
+      "opensta": "3.1.0"
+    },
+    "report_path": "build/final-report-experiments/ablation/mul-plain-add/synth/opt/report.json"
+  },
+  "finished_at": "2026-12-12T01:12:15+08:00",
+  "unit_log_sha256": "671b25ce95a1dae0329a7d81bb1458cd6a1d00327651bd582467647af53bc06b",
+  "artifact": "build/final-report-experiments/ablation/mul-plain-add",
+  "changed_rtl": [
+    "alu.sv"
+  ],
+  "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85"
+}
