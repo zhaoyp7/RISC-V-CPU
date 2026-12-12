@@ -1046,6 +1046,8 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 
 ## 完整核心
 
+最终报告消融（相对 510.214 MHz 基线，均为独立实验）详见[实验结果](../final-report/results.md)。
+
 本表只保留同时实测IPC、面积和频率的记录；W1兼容性及单独IPC结果见实验说明。
 中间检查点保留历史测量值，已回退trial按原决定标注；合并前 main 为 5a1d8d6 的 diagnose 行；原 main-freq-age-matrix-20261025 的 opt 行为历史 main，独立候选单独标注。
 
@@ -1185,6 +1187,7 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-11-05 | `freq-query-four-r2-opt-20261105` / ee1fdba | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,850.346 (opt) | 484.619 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r3-opt-20261105` / 74abb00 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,839.134 (opt) | 487.387 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r4-opt-20261105` / 0c9c1b6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,602.282 (opt) | 510.214 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
+| 2026-12-12 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results/ablation/prf-unbanked.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,636.006 (opt) | 494.925 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1425,6 +1428,7 @@ ALU，必须先确认 IPC 不低于 0.60。
 | 查询提频新第2轮：LSQ按查询槽位读取缓存年龄关系 | [opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,850.346 | 484.619 |
 | 查询提频新第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | [opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,839.134 | 487.387 |
 | 查询提频新第4轮：最优基线单独加入CDB提示相位复制 | [opt核验](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,602.282 | 510.214 |
+| 最终报告消融：撤掉 PRF 分组读口 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results/ablation/prf-unbanked.json) | 1.105023 | — | — | — | 32,636.006 | 494.925 |
 
 “—”表示对应配置、对应模式没有同源实测数据；不将历史main或其他候选的数据填入该项。
 
