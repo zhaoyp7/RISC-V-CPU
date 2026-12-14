@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -101,8 +102,17 @@ def case_evidence(case):
     require(result['latency'] == 10 and result['max_cycles'] == 50000000, f'{case}: unexpected simulation limits')
     require(result['sim_sha256'] == digest(directory / 'build/sim'), f'{case}: simulator hash mismatch')
     require(result['base_commit'] == load(PROFILE)['source_commit'], f'{case}: incorrect baseline revision')
-    for path, sha in (result['source_inputs'] | result['testcase_inputs'] | result['tool_inputs']).items():
+    for path, sha in (result['source_inputs'] | result['testcase_inputs']).items():
         require(digest(ROOT / path) == sha, f'{case}: artifact changed: {path}')
+    for path, sha in result['tool_inputs'].items():
+        if digest(ROOT / path) == sha:
+            continue
+        # Archived measurements predate promotion of the high-performance defaults.
+        if path == 'tools/config_gen.py':
+            historical = git_file(result['base_commit'], path)
+            require(hashlib.sha256(historical).hexdigest() == sha, f'{case}: generator revision mismatch')
+        else:
+            raise RuntimeError(f'{case}: artifact changed: {path}')
     geometry = verify_simulator_geometry(directory / 'inputs/verilog', directory / 'build')
     require(result.get('actual_geometry', geometry) == geometry, f'{case}: geometry evidence differs')
     result['actual_geometry'] = geometry

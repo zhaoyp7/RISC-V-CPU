@@ -17,6 +17,7 @@ run_one() {
               "$root/verilog/lsu.sv" \
     --define "CPU_ISSUE_WIDTH=$w" --define "CPU_LSQ_DEPTH=$depth" \
     --define "CPU_PRF_SIZE=64" --define "CPU_ROB_DEPTH=32" \
+    --define CPU_LINE_CACHE_ENABLE=0 --define "CPU_DCACHE_ENABLE=${LSU_TEST_READ_CACHE:-0}" \
     --cxx-define "TB_LSQ_DEPTH=$depth" \
     "$@"
 }

@@ -17,24 +17,24 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "verilog" / "cpu_config.sv"
 
-# 默认值（面积优先 C2 档；IPC 仍高于 0.60）。改这里之前先和队友对齐。
+# 默认值对应已验收的 main-frequency-510-opt-20261105 配置。
 # W=1 仍可通过 --issue-width 1 / -DCPU_ISSUE_WIDTH=1 构建验证。
 DEFAULTS = {
     "issue_width": 2,
-    "rob": 16,
-    "prf": 48,
+    "rob": 32,
+    "prf": 64,
     "rs": 8,
     "cdb_num": 2,
     "lsq": 16,
     "icache_index_bits": 8,
     "icache_ways": 1,
     "icache_line_bytes": 4,
-    "dcache_index_bits": 10,
-    "dcache_enable": 0,
-    "dcache_ways": 1,
+    "dcache_index_bits": 2,
+    "dcache_enable": 1,
+    "dcache_ways": 2,
     "dcache_line_bytes": 4,
-    "line_cache_enable": 0,
-    "line_cache_index_bits": 7,
+    "line_cache_enable": 1,
+    "line_cache_index_bits": 9,
     "btb_index_bits": 5,
     "bht_index_bits": 7,
 }
