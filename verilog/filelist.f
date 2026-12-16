@@ -3,8 +3,6 @@
 #
 # P1 OoO integration (2026-10-18):
 #   - rv32_defs.sv / cpu_config.sv / if_defs.sv must stay first (macro order).
-#   - The baseline core.sv/icache.sv/student_top.sv are kept in the tree for
-#     rollback but are not part of this file list.
 #   - student_top_ooo.sv intentionally declares module student_top.
 rv32_defs.sv
 cpu_config.sv
