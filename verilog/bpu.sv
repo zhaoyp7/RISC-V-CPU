@@ -1,10 +1,32 @@
 // -----------------------------------------------------------------------------
-// bpu.sv — 双读口局部分支预测器
+// bpu.sv — 双读口分支预测单元（BTB + 局部历史 + 2-bit BHT）
 //
-// BTB 按 PC 的字地址索引并检查 tag，保存跳转目标与无条件跳转标记。
-// 每个 BTB 索引保存 LH_BITS 位方向历史，用索引和历史选择两位饱和计数器。
-// 预测在 BTB 命中后有效。条件分支看计数器最高位，无条件跳转直接预测跳转。
-// 两个读口共享预测表，同拍训练可将新目标和更新后的方向旁路给读口。
+// 结构：
+//   - BTB：直接映射，表项 {valid, tag, target, is_uncond}，
+//     项数为 2^BTB_INDEX_BITS，索引取 PC[BTB_INDEX_BITS+1:2]（字地址）。
+//   - 局部历史：每个 BTB 索引保存 LH_BITS 位方向，最新结果在最低位。
+//   - BHT：按 {BTB 索引, 局部历史} 选择两位饱和计数器。整核使用 32 项 BTB
+//     和 3 位历史，对应 32 × 8 = 256 个计数器。
+//
+// 预测（组合）：
+//   - fetch_pc 和 fetch_pc2 共享预测表，各自比较 BTB 的 valid 和 tag。
+//   - BTB 未命中时，方向和目标均输出 0。
+//   - 命中无条件跳转（JAL/JALR）时直接预测跳转。
+//   - 命中条件分支时，BHT 最高位决定方向。目标始终取命中的 BTB 表项。
+//
+// 更新（来自前端寄存一拍的 br_update）：
+//   - 无条件跳转分配或覆盖 BTB，历史清零，整组 BHT 置为 2'b11。
+//   - 条件分支跳转时写入 BTB 目标。命中则对旧历史对应的计数器饱和加一，
+//     再移入 1。新分配或覆盖时整组 BHT 置为 2'b10，历史置 1。
+//   - 条件分支不跳转且 BTB 命中时，清无条件标记，对旧历史对应的计数器
+//     饱和减一，再移入 0。未命中时保持原状态。
+//   - 复位只清 BTB 有效位，历史和计数器在分配时初始化。
+//
+// 同拍读写冲突：BTB 按相同索引旁路，BHT 按完整索引旁路。两者均使用
+// 时钟沿前的状态计算，移位后的局部历史在下一拍参与索引。
+//
+// 说明：ROB 根据匹配到的控制指令补出无条件跳转标记，前端将该标记与
+// br_update 的其他字段一起寄存，送到 upd_* 端口。
 // -----------------------------------------------------------------------------
 
 module bpu #(
@@ -72,9 +94,9 @@ module bpu #(
   assign upd_tag         = upd_pc[31:BTB_INDEX_BITS+2];
   assign upd_bht_index   = {upd_btb_index,local_history[upd_btb_index]};
 
-  wire [BTB_DEPTH*2-1:0] row_counter;
-  for(genvar row=0;row<BTB_DEPTH;row=row+1)begin:gen_local_row
-    assign row_counter[row*2+:2]=bht[(row<<LH_BITS)+int'(local_history[row])];
+  wire [1:0] row_counter [0:BTB_DEPTH-1];
+  for (genvar row = 0; row < BTB_DEPTH; row = row + 1) begin : gen_local_row
+    assign row_counter[row] = bht[{BTB_INDEX_BITS'(row), local_history[row]}];
   end
   logic upd_btb_hit;
   assign upd_btb_hit = btb_valid[upd_btb_index] &&
@@ -85,7 +107,7 @@ module bpu #(
   logic [1:0] bht_next;
 
   always_comb begin
-    bht_cur  = row_counter[upd_btb_index*2+:2];
+    bht_cur  = row_counter[upd_btb_index];
     bht_next = bht_cur;
     if (upd_valid) begin
       if (upd_is_uncond) begin
@@ -111,8 +133,9 @@ module bpu #(
     btb_tag_sel    = btb_tag[fetch_btb_index];
     btb_target_sel = btb_target[fetch_btb_index];
     btb_uncond_sel = btb_uncond[fetch_btb_index];
-    bht_sel        = row_counter[fetch_btb_index*2+:2];
+    bht_sel        = row_counter[fetch_btb_index];
 
+    // BTB 旁路，要求 BTB 索引相同
     if (upd_valid && (upd_btb_index == fetch_btb_index)) begin
       if (upd_is_uncond) begin
         // 无条件跳转：本拍分配/覆盖新项
@@ -132,6 +155,7 @@ module bpu #(
       end
     end
 
+    // BHT 旁路，要求完整 BHT 索引相同
     if (upd_valid && (upd_bht_index == fetch_bht_index)) begin
       if (upd_is_uncond) begin
         bht_sel = 2'b11;
@@ -161,7 +185,7 @@ module bpu #(
     btb2_tag_sel    = btb_tag[fetch2_btb_index];
     btb2_target_sel = btb_target[fetch2_btb_index];
     btb2_uncond_sel = btb_uncond[fetch2_btb_index];
-    bht2_sel        = row_counter[fetch2_btb_index*2+:2];
+    bht2_sel        = row_counter[fetch2_btb_index];
 
     if (upd_valid && (upd_btb_index == fetch2_btb_index)) begin
       if (upd_is_uncond) begin
