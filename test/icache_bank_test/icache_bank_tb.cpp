@@ -16,7 +16,7 @@ struct Bench {
  static uint32_t word(uint32_t a){return (a*0x9e3779b9u)^0xa35109cdu;}
  void check(bool ok,const char* why){checks++;if(!ok){std::fprintf(stderr,"FAIL bank=%u cycle=%llu %s\n",bank,(unsigned long long)cycles,why);std::exit(1);}}
  bool step(bool valid=false,uint32_t pc=0,bool ready=true,bool flush=false){
-  d.clk=0;d.fetch_valid=valid;d.fetch_pc=pc;d.fetch_resp_ready=ready;d.flush=flush;d.discard=0;d.refill_resp_valid=0;d.eval();
+  d.clk=0;d.fetch_valid=valid;d.fetch_pc=pc;d.fetch_resp_ready=ready;d.flush=flush;d.refill_resp_valid=0;d.eval();
   if(!pending&&d.refill_valid){pending=true;address=d.refill_addr;due=cycles+1+rng()%17;refills++;check((address&7)==bank*4,"refill uses physical bank parity");}
   if(pending)check(d.refill_valid&&d.refill_addr==address,"outstanding refill stable across flush");
   bool returned=pending&&cycles>=due;d.refill_resp_valid=returned;d.refill_rdata=returned?word(address):0;d.eval();

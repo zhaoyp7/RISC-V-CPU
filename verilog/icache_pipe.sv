@@ -1,21 +1,22 @@
 // -----------------------------------------------------------------------------
-// icache_pipe.sv — P1 流水线指令 Cache（直接映射，行宽 1 字）
-//
-// 与基线 icache.sv 的区别：
-//   - 两级流水：每拍可接收一个新 PC，命中时每拍输出一条指令；
-//   - 明确的 fetch_valid/fetch_ready 与 fetch_resp_valid/fetch_resp_ready 握手；
-//   - 缺失时保存一个 pending PC，回填响应先进入 1 项输出缓冲，保持顺序；
-//   - 支持 flush：清除在途 lookup；若正在等回填，则进入 DRAIN，
-//     等旧响应返回后丢弃，避免把旧数据写进 Cache 或送给前端；
-//   - SRAM 只在 NORMAL 状态读，回填时写；读写不冲突。
+// icache_pipe.sv — 流水指令 Cache（单 bank，直接映射，行宽 4 B）
 //
 // 结构：
-//   s1：请求寄存器，驱动 tag/data SRAM 读地址；
-//   s2：一个周期后寄存 s1 的 PC/tag 与 SRAM 读出的 tag/data/valid；
-//       命中时组合输出；缺失时进入 REFILL。
-//   buf：回填响应缓冲（1 项），保证输出顺序并吸收 fetch_resp_ready 反压。
+//   - 每个 bank 有 2^INDEX_BITS 行，tag 和指令字分别存于同步 SRAM，valid 位复位清零。
+//   - BANKED_WORD 开启时，前端按 PC[2] 选 bank，索引从 PC[3] 开始。单 bank 从 PC[2] 开始。
+//   - 两级查表流水 s1 s2
 //
-// 行宽固定 4B（P1 契约）；P2 扩展多字行时在 REFILL 中按字写入即可。
+// 查表与响应：
+//   - fetch_valid 和 fetch_ready 同时有效时接收 PC。s1 保存 PC、索引与 tag，
+//     s2 锁存查表结果，比较 tag 和 valid 后给出指令与对应 PC。
+//   - S1_HIT_BYPASS 开启且没有更老的请求等待时，s1 命中可直接返回，未接收则转入 s2。
+//   - fetch_resp_valid 和 fetch_resp_ready 同时有效时消费指令响应。
+//
+// 缺失与冲刷：
+//   - s2 缺失进入 ST_REFILL，已接收的年轻 PC 暂存于 pending。回填写入 SRAM，
+//     同时将 PC 和指令放入单项缓冲。缓冲被接收时重放 pending。
+//   - flush 清除流水和待处理项。若旧回填还在路上，ST_DRAIN 等它返回并丢弃。
+//     前端关闭 MASK_RESPONSE_ON_FLUSH，由重定向逻辑阻止旧路径指令进入 ROB。
 // -----------------------------------------------------------------------------
 
 module icache_pipe #(
@@ -29,7 +30,6 @@ module icache_pipe #(
   input  logic        clk,
   input  logic        reset,
   input  logic        flush,          // 重定向/冲刷，单拍有效，最高优先级
-  input  logic        discard,        // 只清年轻项，不压制当前 resp
 
   // 前端取指请求
   input  logic        fetch_valid,
@@ -50,13 +50,13 @@ module icache_pipe #(
 );
 
   localparam integer DEPTH    = 1 << INDEX_BITS;
-  localparam integer INDEX_LOW = BANKED_WORD ? 3 : 2;
-  localparam integer TAG_BITS = 32 - INDEX_BITS - INDEX_LOW;
+  localparam integer INDEX_LOW = BANKED_WORD ? 3 : 2;          // 索引低位起点
+  localparam integer TAG_BITS = 32 - INDEX_BITS - INDEX_LOW;   // tag 位宽
 
   typedef enum logic [1:0] {
-    ST_NORMAL,
-    ST_REFILL,
-    ST_DRAIN
+    ST_NORMAL,    // 正常查表
+    ST_REFILL,    // 等待回填
+    ST_DRAIN      // flush 后等待旧回填响应，收到后丢弃
   } state_t;
 
   state_t state;
@@ -139,33 +139,26 @@ module icache_pipe #(
   assign s2_hit = s2_valid && s2_line_valid && (s2_tag_ram == s2_tag);
 
   // ---- 握手与流水控制 ------------------------------------------------------
-  logic accept_fetch;
-  logic s2_accept;
-  logic s2_consume;
-  logic load_pending;
-  logic read_en;
-  logic lookup_room;
-  logic [INDEX_BITS-1:0] read_index;
+  logic accept_fetch;                  // 这拍是否接下前端的新取指请求
+  logic s2_accept;                     // s1 能否把结果送进 s2
+  logic s2_consume;                    // 前端这拍是否接走 s2 的指令
+  logic load_pending;                  // 这拍是否重新查 pending 里的地址
+  logic read_en;                       // 这拍是否读取 SRAM
+  logic lookup_room;                   // 查表流水是否有空间接新地址
+  logic [INDEX_BITS-1:0] read_index;   // 这拍从 SRAM 读哪一行
 
-  // s2 可以被新指令覆盖：空，或当前命中且被接收。
   assign s2_accept  = (state == ST_NORMAL) &&
                       (!s2_valid || (s2_hit && fetch_resp_ready));
   assign s2_consume = s2_valid && s2_hit && fetch_resp_ready;
   assign load_pending = (state == ST_NORMAL) && buf_valid && fetch_resp_ready &&
                         pending_valid;
-
   assign lookup_room = (state == ST_NORMAL) && !buf_valid &&
                        !pending_valid && s2_accept;
-  assign fetch_ready = lookup_room && !flush;
-
+  assign fetch_ready = lookup_room && !flush; // 缓存能否接收前端送来的地址
   assign accept_fetch = (state == ST_NORMAL) && !flush && fetch_valid && fetch_ready;
-
-  // 有本地容量时预读PC；只有accept_fetch才建立有效s1，空读结果不会进入流水。
-  // s1停顿重读与pending重放仍用原条件，flush当拍仍禁止SRAM访问。
   assign read_en    = (state == ST_NORMAL) && !flush &&
                       (lookup_room || load_pending ||
                        (s1_valid && !s2_accept));
-  // lookup_room时可读未接收PC，结果仅在真正接收且下一拍s1_valid时使用。
   assign read_index = lookup_room ? fetch_index :
                       (load_pending ? pending_pc[INDEX_BITS+INDEX_LOW-1:INDEX_LOW] : s1_index);
 
@@ -196,9 +189,9 @@ module icache_pipe #(
     end
   end
 
-  wire s1_early_valid=S1_HIT_BYPASS && state==ST_NORMAL && !buf_valid && !s2_valid &&
+  wire s1_early_valid = S1_HIT_BYPASS && state==ST_NORMAL && !buf_valid && !s2_valid &&
     !pending_valid && s1_valid && valid[s1_index] && tag_rdata==s1_tag;
-  wire s1_early_consume=s1_early_valid && fetch_resp_ready;
+  wire s1_early_consume = s1_early_valid && fetch_resp_ready;
 
   // ---- 输出 ----------------------------------------------------------------
   assign fetch_resp_valid = (!MASK_RESPONSE_ON_FLUSH || !flush) &&
@@ -232,12 +225,6 @@ module icache_pipe #(
       refill_pc     <= 32'b0;
       refill_index  <= '0;
       refill_tag    <= '0;
-    end else if (discard && (state == ST_NORMAL)) begin
-      // 预测 taken：s2 的当前响应已被消费，s1/buf 里是顺序年轻项。
-      s1_valid      <= 1'b0;
-      s2_valid      <= 1'b0;
-      buf_valid     <= 1'b0;
-      pending_valid <= 1'b0;
     end else if (flush) begin
       s1_valid      <= 1'b0;
       s2_valid      <= 1'b0;

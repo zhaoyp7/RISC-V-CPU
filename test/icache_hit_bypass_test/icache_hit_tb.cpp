@@ -121,7 +121,6 @@ struct Harness {
     void reset() {
         dut->reset = 1;
         dut->flush = 0;
-        dut->discard = 0;
         dut->fetch_valid = 0;
         dut->fetch_pc = 0;
         dut->fetch_resp_ready = 0;
