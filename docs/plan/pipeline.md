@@ -342,7 +342,7 @@ opt **18,955.7 µm² / 115.80 MHz**，W2 IPC 保持 0.6084，W1/W2 19/19、
 - `lsq` 相关测试
 - `frontend_test` W=1/W=2
 - `icache_pipe_test`
-- `bpu_test` / `bpu_gshare_test`
+- `bpu_local_test` / `bpu_gshare_test`
 - `core_skeleton_test`
 
 ### 集成/压力

@@ -61,9 +61,6 @@ run "PRF two/four/six read ports / independent register model" sh test/prf_test/
 run "PRF predecoded two/four/six read ports / independent register model" sh test/prf_masked_test/run.sh
 run "issue queue W1/W2 R1/R2" sh test/issue_queue_test/run.sh
 run "pc_unit" sh test/pc_unit_test/run.sh $quick --seed "$seed"
-run "bpu default" sh test/bpu_test/run.sh $quick --seed "$seed"
-run "bpu 4/6 bits" env BPU_BTB_INDEX_BITS=4 BPU_BHT_INDEX_BITS=6 \
-    sh test/bpu_test/run.sh $quick --seed "$seed"
 run "bpu local history 1/3 / independent reference" sh test/bpu_local_test/run.sh
 run "bpu gshare 8-bit" sh test/bpu_gshare_test/run.sh $quick --seed "$seed"
 run "bpu gshare 4-bit" env GHIST_BITS=4 \

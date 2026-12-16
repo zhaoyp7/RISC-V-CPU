@@ -127,8 +127,8 @@ stall+redirect、`pc+4` 溢出、10 万拍随机对拍。这是多发射/乱序�
   `BTB_INDEX_BITS/BHT_INDEX_BITS`（默认值接入 `cpu_config.sv`）；
 - 接口：`fetch_pc → predict_taken/predict_target`，`br_update`（来自乙的
   EX 解析，语义见 W2 冻结的 `docs/interface.md`）更新；同拍读写冲突要有旁路；
-- 单测在 `test/bpu_test/`：用 C++ 参考模型对拍循环/交替分支流，记录准确率、
-  冷启动与别名冲突表现；
+- 原型阶段用 C++ 参考模型对拍循环和交替分支流。当前预测器的参考对拍入口是
+  `test/bpu_local_test/run.sh`，前端训练接口由 `test/bpu_training_test/run.sh` 验证；
 - 目标 P1 就接上（先 BTB+BHT），P2/P3 升级 gshare/RAS。
 
 ### W5（0.5 天）骨架、签字与收尾
