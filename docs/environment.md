@@ -1,6 +1,6 @@
 # 环境配置记录（environment.md）
 
-> 按 `README-ZH.md`「快速上手」流程配置本机开发环境。
+> 按[课程文档的快速上手流程](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md#快速上手)配置本机开发环境。
 > 主机：WSL2 Ubuntu 24.04（x86-64），Python 3.12.3 / GNU Make 4.3 /
 > g++ 13.3.0 / GNU ar 2.42 / git 2.43.0。
 > 仓库路径：`/mnt/c/Users/Lenovo/Desktop/大二上/CPU/repo/RISC-V-CPU-2026`。

@@ -286,7 +286,7 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 > 本地完整版 `prompt.md` 被 `.gitignore` 忽略，不会随 git 同步；本文件是
 > 给协作者/新 agent 的入口。
 >
-> 仓库根目录 = 本文件所在目录（包含 `verilog/`、`Makefile`、`README-ZH.md`）。
+> 仓库根目录包含 `verilog/`、`Makefile` 和 `README.md`。
 > 所有命令默认在仓库根目录执行。
 
 ---
@@ -321,8 +321,7 @@ make test MAX_CYCLES=50000000
 `cpu2026-tools-x86_64.AppImage` 被 `.gitignore` 忽略（课程工具包，约 37 MB），
 不在仓库里。如果合作者电脑上还没有：
 
-1. 从旧电脑复制到本仓库根目录，或按 `README-ZH.md` 的方案 B/C 使用 Docker/
-   原生工具链；
+1. 从旧电脑复制到本仓库根目录，或按[课程工具链配置](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md#2-硬件工具链配置)使用 Docker 或原生工具链；
 2. `chmod +x cpu2026-tools-x86_64.AppImage`；
 3. 如果 FUSE 不可用（WSL/容器）：`export APPIMAGE_EXTRACT_AND_RUN=1`。
 
@@ -557,7 +556,7 @@ W=1/W=2 的 correctness 都由队友记录为 19/19；本机独立复核了 W=2 
 4. `docs/experiments/freq-log.md`：频率实验记录（成功/失败/回滚原因）
 5. `docs/plan/division.md`：P2/P3 工作包和验收标准
 6. `docs/interface.md`：八条总线冻结接口
-7. `README-ZH.md`：课程评分、工具链、命令
+7. 课程评分、工具链和命令。[课程说明](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md)
 
 一句话：**P2 功能已全绿（W=2 双发射/双取指/流水访存，IPC 0.5507）；
 下一步先做频率流水化、面积收缩和带 GHR 快照的 gshare/RAS，D-Cache 暂缓。**

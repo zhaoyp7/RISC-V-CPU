@@ -93,7 +93,7 @@
 
 ```
 RISC-V-CPU-2026/
-├── README-ZH.md / README-EN.md   # 课程说明 + 评分标准（README.md 是符号链接）
+├── README.md                     # 项目架构、使用方法与课程说明入口
 ├── config.mk                     # 工具路径与运行参数（少量本地配置）
 ├── Makefile                      # 所有操作的统一入口
 ├── Dockerfile                    # 构建工具链镜像（可不管）
