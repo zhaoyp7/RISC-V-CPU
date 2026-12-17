@@ -15,8 +15,7 @@
 
 module rob #(
   parameter integer W     = `CPU_ISSUE_WIDTH,
-  parameter integer DEPTH = `CPU_ROB_DEPTH,
-  parameter integer BRANCH_PC_FROM_UPDATE = 0
+  parameter integer DEPTH = `CPU_ROB_DEPTH
 ) (
   input  logic        clk,
   input  logic        reset,
@@ -150,7 +149,7 @@ module rob #(
   logic          br_mispredict;
   integer        br_age_i;
   logic br_pred_taken_c, br_uncond_c;
-  logic [31:0] br_pred_target_c, br_pc_c;
+  logic [31:0] br_pred_target_c;
   wire [DEPTH-1:0] br_match, br_pick;
   for (genvar s = 0; s < DEPTH; s = s + 1) begin : gen_branch_match
     assign br_match[s] = entry_valid[s] && entry_control[s] &&
@@ -163,7 +162,6 @@ module rob #(
     br_idx = '0;
     br_pred_taken_c = 1'b0;
     br_pred_target_c = '0;
-    br_pc_c = (BRANCH_PC_FROM_UPDATE != 0) ? br_update_pc : '0;
     br_uncond_c = 1'b0;
     // Fixed physical slots; the one-hot winner is the youngest matching
     // control uop, including duplicate-tag interface cases across wrap.
@@ -171,8 +169,6 @@ module rob #(
       br_idx = br_idx | (RW'(i_br) & {RW{br_pick[i_br]}});
       br_pred_taken_c = br_pred_taken_c | (entry_pred_taken[i_br] && br_pick[i_br]);
       br_pred_target_c = br_pred_target_c | (entry_pred_tgt[i_br] & {32{br_pick[i_br]}});
-      if (BRANCH_PC_FROM_UPDATE == 0)
-        br_pc_c = br_pc_c | (entry_pc[i_br] & {32{br_pick[i_br]}});
       br_uncond_c = br_uncond_c | (entry_uncond[i_br] && br_pick[i_br]);
     end
     br_found = |br_match;
@@ -189,7 +185,7 @@ module rob #(
   assign br_update_uncond = br_update_valid && br_found && br_uncond_c;
   assign redirect_valid = flush_young;
   assign redirect_pc_c  = br_update_taken ? br_update_target :
-                          (br_pc_c + 32'd4);
+                          (br_update_pc + 32'd4);
   assign redirect_pc     = redirect_pc_c;
 
   // ---- 提交选择 ------------------------------------------------------------
@@ -535,11 +531,9 @@ module rob #(
   end
 
 `ifndef SYNTHESIS
-  // The integrated backend supplies the PC of this same resolved uop.
-  // Keep the stored copy observable for simulation/trace and validate that
-  // opting into the narrower production path never changes redirection.
+  // The execution unit must supply the PC of the matched ROB entry.
   always_ff @(posedge clk) begin
-    if (!reset && BRANCH_PC_FROM_UPDATE && br_update_valid && br_found &&
+    if (!reset && br_update_valid && br_found &&
         br_update_pc != entry_pc[br_idx])
       $fatal(1, "ROB branch update PC mismatch: update=%08x stored=%08x", br_update_pc, entry_pc[br_idx]);
   end
@@ -560,7 +554,7 @@ module rob #(
       if (flush_young)
         $display("[ROB_FLUSH] t=%0t br_idx=%0d br_age=%0d recover=%0b redirect=%08x squash=%0b",
                  $time, br_idx, br_age_i, recover_valid,
-                 br_update_taken ? br_update_target : (br_pc_c + 32'd4),
+                 redirect_pc,
                  squash_valid);
       if (recover_valid)
         $display("[ROB_RECOVER] t=%0t free=%016x busy=%016x", $time,
