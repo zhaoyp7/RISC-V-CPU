@@ -20,8 +20,8 @@ test/divider_test/
 
 - Verilator 5.020（与课程 AppImage 内置版本一致）；
 - 宿主机 g++（C++17）、GNU Make；
-- 本机已按 `docs/environment.md` 装好本地 Verilator，默认在 `~/.local/bin`。
-  新开终端如果提示找不到 verilator：
+- 如果已把 Verilator 装在 `~/.local/bin`，可用下面的命令将该目录加入 `PATH`。
+  课程工具包的准备方式见[仓库构建说明](../../README.md#构建与验证)。
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"

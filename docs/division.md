@@ -10,9 +10,8 @@
 > P3 再乱序、P4 才多发射、最坏交顺序 CPU"全部作废；多发射 bundle 从 P0 起
 > 数组化，每个阶段验收都跑 `ISSUE_WIDTH=1` 与 `2` 两档。
 >
-> **当前起点**：顺序基线（`docs/report-stage1.md`：IPC 0.138、约 47 MHz、
-> 面积 5444 µm²）仅作为集成前 main 保活与调试参照；`divider.sv`（多周期）与
-> `test/divider_test/` 已完成；环境见 `docs/environment.md`。
+> **当时的起点**为顺序基线（IPC 0.138、约 47 MHz、面积 5444 µm²），
+> 用于集成前调试。多周期除法器和除法单测当时已完成。[除法单测说明](../test/divider_test/README.md)
 >
 > **课程评分阶段**（性能门禁，功能要求无条件）：
 > | 课程阶段 | 面积上限 | IPC 几何平均 | 频率 | 累计分 |
@@ -82,7 +81,7 @@
 ## 2. 接缝（Seams）：数组化的八条总线（P0 冻结）
 
 所有 bundle 用**扁平总线 + `` `define`` 字段切片 + `[W-1:0]` 打包数组**
-（Yosys 0.63 不支持 struct/package，见 `docs/report-stage1.md` §2.4）。
+（适配当时 Yosys 0.63 对 struct/package 的支持限制）。
 位宽由参数推导：`ROB_TAG_W = $clog2(CPU_ROB_DEPTH)`、
 `PRF_IDX_W = $clog2(CPU_PRF_SIZE)`。
 
@@ -204,8 +203,7 @@ tag `p1-ooo`。
 > **2026-10-22 策略调整**：P2 功能主体已完成（W=2 双发射/双取指/流水访存，
 > IPC 0.5507）。当前**不先做 D-Cache**；先做频率流水化、面积参数收缩和
 > 带 GHR 快照的 gshare/RAS。D-Cache 保留为后续候选，条件是计数器证明
-> load stall 主导且面积预算允许，并采用小型非阻塞实现。详见
-> `docs/handoff.md` 与 `docs/integration-status.md`。
+> load stall 主导且面积预算允许，并采用小型非阻塞实现。[历史性能记录](perf-log.md)
 
 | WP | 主人 | 内容 | 依赖 | 独立验证 | 人日 |
 | --- | --- | --- | --- | --- | ---: |

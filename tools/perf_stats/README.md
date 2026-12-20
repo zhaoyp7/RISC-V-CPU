@@ -31,7 +31,7 @@ MAX_CYCLES=50000000；普通/统计仿真器使用独立build目录，不覆盖b
 不同模块指标可能重叠，不可横向相加。FE的backend_ready包含ROB ready，BE的backend_bubble
 仅指tail满，两者不是同一种停顿。
 
-本次结果与分析见[当前main统计](../../docs/experiments/main-stats-20261025.md)。
+2026-10-25 的采集结果和分析见[历史 main 性能计数器](../../docs/perf-log.md#历史-main-f4a0555-性能计数器2026-10-25)。
 
 ADMISSION监视器按原始FQ条数区分单/双条机会（不使用容量裁剪后的dec_valid），
 同时记录ROB仅剩一槽时实际接收及无同拍提交的接收次数。可用于容量策略前后对照。
@@ -117,11 +117,11 @@ exclusive仅表示未被其他已分析组共享，不代表可全部删除；�
 额外注入load_latency.sv（仅LOCAL_STATS，生产filelist不改），使用collect.py的--stats-sim复用该统计版。
 新增LOAD_LAT/LOAD_USE只读观察FIFO时间戳与IQ消费者seq，排除地址预填，避免把物理tag复用当作同一消费者。
 analyze_load_latency.py检查原有计数器不变、阶段守恒并输出平均延迟；适用于本轮LDQ_DEPTH=8配置。
-测量口径与复现见[load延迟实验](../../docs/experiments/load-latency.md)。
+历史测量结果见 [Load 分段测量](../../docs/perf-log.md#load分段测量2026-10-25生产rtl不变)。
 
 ## 数据缓存轨迹
 
 独立wrapper注入data_access_trace.sv与LOCAL_DATA_ACCESS_TRACE，配合collect.py保留真实请求/响应、store写掩码和数据。
 analyze_cache_trace.py按周期回放小缓存，包含失效、延迟填充、写分配与共享端口，并对模型命中值和真实响应比对；
 它测量固定轨迹机会，不提供端到端IPC预测。模型边界测试：python3 test/cache_trace_test/cache_trace_test.py。
-详见[轨迹实验](../../docs/experiments/dcache-trace.md)。
+历史测量结果见 [D-cache 访问轨迹](../../docs/perf-log.md#d-cache访问轨迹2026-10-26仅被动测量)。

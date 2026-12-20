@@ -8,7 +8,7 @@
 
 ## 主线恢复到 510 MHz 配置
 
-主线恢复 `1d65d0a` 的正式构建 RTL 和配套测试。按 510 MHz 复测报告核对，**24 项综合输入逐字节一致**，正式文件清单的加载顺序也一致。默认构建沿用 IPC **1.105023**、`opt` **510.214 MHz**、面积 **32,602.282 µm²**。此次整核正确性回归按要求中止，沿用已验证的同源 19/19 记录。 [性能基线](../final-report/baseline.json) · [高性能配置](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json)
+主线恢复 `1d65d0a` 的正式构建 RTL 和配套测试。按 510 MHz 复测报告核对，**24 项综合输入逐字节一致**，正式文件清单的加载顺序也一致。默认构建沿用 IPC **1.105023**、`opt` **510.214 MHz**、面积 **32,602.282 µm²**。此次整核正确性回归按要求中止，沿用已验证的同源 19/19 记录。 [性能基线](../final-report/report.md#3-验证方法与最终性能) · [高性能配置](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json)
 
 ## 2026-12-20 回退前主线重测与 510 MHz 基线复现
 
@@ -20,13 +20,13 @@
 | `8063f0f` | 移除旧 BPU 和局部预测器外层包装 | — | 500.733 | 32,774.807 |
 | `9a85b39` | 整理 RTL 后的主线重测 | **1.105023** | **490.187** | **32,949.694** |
 
-`1d65d0a` 的 24 项综合输入与历史 510 MHz 实测版完全一致，表中 IPC 沿用同源数据。`9a85b39` 重新构建并跑完六项性能基准，每项周期数与历史基线相同。本轮测了性能与综合，整核正确性用例未重跑。 [历史实测数据](../final-report/baseline.json) · [高性能配置](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json)
+`1d65d0a` 的 24 项综合输入与历史 510 MHz 实测版完全一致，表中 IPC 沿用同源数据。`9a85b39` 重新构建并跑完六项性能基准，每项周期数与历史基线相同。本轮测了性能与综合，整核正确性用例未重跑。 [历史实测数据](../final-report/report.md#3-验证方法与最终性能) · [高性能配置](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json)
 
 在相同目录复测时，只加入 `8063f0f`，估计频率下降 9.481 MHz。这一步保留了局部预测器内部 RTL，却改变了展平后的整核门级映射。510.214 MHz 基线和 490.187 MHz 主线的最慢路径均从 LSU 寄存器到 LSQ 查询快照寄存器，数据到达时间从 1.900 ns 变为 1.980 ns。其余逐项 `opt` 对照尚未完成，无法把剩余降幅分配给 BPU 查表、I-cache 接口和 ROB 重定向改动。
 
 ## 2026-12-14 将 510 MHz 高性能配置设为 main 默认值
 
-默认构建使用 W2／ROB32／PRF64／IQ8／LSQ16／CDB2 和 16 KiB 数据行缓存。配置生成器与 `verilog/cpu_config.sv` 的默认值一致。`1d65d0a` 的 24 项综合输入逐项匹配这份归档，沿用 `opt` 实测频率 **510.214 MHz**、面积 **32,602.282 µm²**。使用默认文件列表构建并重测的六项性能程序与原高 W2 基线逐项同周期，IPC 几何平均为 **1.105023**。本次整核正确性重测按要求停止，沿用已验证高 W2 的 19/19 归档结果。[高性能配置与综合校验值](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json) · [原始测量数据](../final-report/baseline.json)
+默认构建使用 W2／ROB32／PRF64／IQ8／LSQ16／CDB2 和 16 KiB 数据行缓存。配置生成器与 `verilog/cpu_config.sv` 的默认值一致。`1d65d0a` 的 24 项综合输入逐项匹配这份归档，沿用 `opt` 实测频率 **510.214 MHz**、面积 **32,602.282 µm²**。使用默认文件列表构建并重测的六项性能程序与原高 W2 基线逐项同周期，IPC 几何平均为 **1.105023**。本次整核正确性重测按要求停止，沿用已验证高 W2 的 19/19 归档结果。[高性能配置与综合校验值](../tools/perf_stats/profiles/main-frequency-510-opt-20261105.json) · [实测性能](../final-report/report.md#3-验证方法与最终性能)
 
 <!-- MAIN_510_ACCEPTANCE_20261105_BEGIN -->
 ## 2026-11-05 510MHz候选验收并合入本地main
@@ -652,7 +652,6 @@ v82 不同于前文 IPC 1.103804 的 v76：v82 与保留生产 RTL 同源且关�
 两者六perf输入、答案、指令数一致，latency10、50M上限；实际32/64/8/16及8word缓存核验。
 综合全程独占锁，内存保护未触发；最低可用3.552GiB、最低SwapFree3.499GiB。
 默认配置、main及官方工具文件均未改变；未合main、未推送。完整归档build/synth/cache32_zero_opt_checkpoint/。
-详见[32B候选opt对照](experiments/cache32-opt.md)。以下为diagnose阶段记录。
 
 ## 历史检查点：32B缓存＋x0组内旁路修复（2026-10-26）
 
@@ -675,7 +674,7 @@ x0黑盒旧W2 529检查260失败，新W2零失败；W1 265零失败，独立参�
 plain/stats输入、答案、周期相同，计数守恒；24源码/7库/工具约束、实际容量与PRF存储字数核验。
 第二次持锁diagnose耗时14.52分钟，两次完成后均已给当前/前版/ba7f/main同模式表。
 内存保护未触发：最低可用2.854GiB，最少SwapFree3.497GiB。所有本轮任务已完成，无opt/合main/推送。
-归档build/synth/cache32_zero_fix/，详见[x0修复及组合结果](experiments/rename-zero-bypass.md)。
+归档build/synth/cache32_zero_fix/。
 
 ## 32B缓存容量缩减（2026-10-26，同源码对照）
 
@@ -688,7 +687,6 @@ plain/stats答案、输入、周期相同，24源码/7库/工具约束及实际8
 一次持锁diagnose约11.44分钟，完成后已给候选/64B/ba7f/main对比表。
 另已定位既有x0组内旁路缺陷：PRF48分支错误源来自前序写rd0跳转；新定向旧W2失败260项，修复副本零失败。
 本行PPA属于修复前源码；下一轮组合x0修复并重测。默认不改，无opt/合main/推送。
-详见[32B容量实验](experiments/cache32-capacity.md)及[x0缺陷](experiments/rename-zero-bypass.md)。
 
 ## 派发接收修复与PRF缩减（2026-10-26，保留PRF64）
 
@@ -712,7 +710,6 @@ PRF48波形对照首个退休分歧index317，PC0xD4后的控制流不同；根�
 
 内存事件：两综合重叠触发WSL严重内存压力，按用户暂停停止；恢复后严格一项综合持锁/tmp/riscv_cpu_synthesis.lock，其他仿真/构建可并行并监控内存。
 两次完成的diagnose均已当场给出当前优化/ba7f基线/main同模式表。默认容量及main不改，无opt/合main/推送。
-详见[派发修复与本轮结果](experiments/admission-prf-hour.md)。
 
 
 ## 缓存load提前进入查询（2026-10-26，独立IPC候选）
@@ -722,7 +719,7 @@ PRF48波形对照首个退休分歧index317，PC0xD4后的控制流不同；根�
 四组各19/19、默认cacheoff周期不变、run_allALLPASS、plain/stats输入答案周期相同；24输入/7库/工具约束/实际容量核验。
 新增延迟检查旧版1失败、新版四档通过；一次diag约12.12分钟。吞吐有增益但面积效率仍低，保留实验，默认及main不改。
 LSQ8仅W2/W1 IPC .588446/.534335（各19/19，W2下降11.95%），未综合；PRF56 hanoi在50M超时，已复现rename未接受却派发的握手问题，尚未修复。
-无opt/合main/推送。归档build/synth/lsu_cache_query_stage_64b/，详见[查询提前接收](experiments/cache-query-bypass.md)。
+无opt/合main/推送。归档build/synth/lsu_cache_query_stage_64b/。
 
 ## store排空维护寄存（2026-10-26，小幅吞吐收益）
 
@@ -731,7 +728,7 @@ LSQ8仅W2/W1 IPC .588446/.534335（各19/19，W2下降11.95%），未综合；PR
 四组19/19、默认周期不变、run_allALLPASS、普通/统计输入答案周期相同；24输入/7库/约束/实际容量和维护寄存器尺寸核验。
 首条转为ROB→前端I$，D2.594ns；一次diag约12.02分钟，无opt/合main/推送。仅保留实验，默认仍cacheoff。
 128B/256B仅IPC .664696/.671590各19/19，无PPA。下一步尝试空闲查询级提前接收load。
-归档build/synth/lsu_cache_drain_stage_64b/，详见[排空维护寄存](experiments/cache-drain-stage.md)。
+归档build/synth/lsu_cache_drain_stage_64b/。
 
 ## 缓存配置统一寄存响应（2026-10-26，未采用）
 
@@ -739,7 +736,7 @@ f5df7fa，ROB32+64B：W2/W1 IPC0.643215/0.575488，diagnose23,753.273µm²/353.5
 较ba7f0a3 IPC+3.540%，频率-10.117%，面积+3.710%，吞吐-6.936%。
 四组19/19、run_allALLPASS、普通/统计输入答案周期相同；24输入/7库/约束/实际尺寸核验，一次diag约11.79分钟。
 关键路径仍LSQ→LSU寄存器；下一步寄存排空维护payload并恢复响应直通。默认不改，无opt/合main/推送。
-归档build/synth/lsu_cache_registered_64b/，详见[寄存响应](experiments/cache-registered-response.md)。
+归档build/synth/lsu_cache_registered_64b/。
 
 ## 64B非阻塞读缓存（2026-10-26，仅保留实验）
 
@@ -752,14 +749,14 @@ W2/W1 IPC 0.654101/0.582267，diagnose 23,800.891 µm²/329.47 MHz。
 128B/256B ROB32仅IPC扫描0.664876/0.671951，ROB16+64B为0.580314，均19/19；未测PPA，不加入完整核心表。
 下一步优先隔离store排空地址→LSU读结果→CDB/PRF关键链，而非继续盲目扩容。默认关闭缓存，保留独立实验，不升级默认。
 本次未实现连续执行至07:30：约01:27后有长间隔，09:52恢复检查，无法仅凭日志确认中断原因；恢复只做收尾。
-归档build/synth/lsu_cache_64b_reuse_fix/，详见[缓存原型及失败回归](experiments/lsu-read-cache.md)。
+归档build/synth/lsu_cache_64b_reuse_fix/。
 
 ## D-cache访问轨迹（2026-10-26，仅被动测量）
 
 生产RTL仍ba7f0a3；六perf输入/答案/周期及原计数器完全相同，24输入hash匹配。
 64B/2way整字写分配的固定轨迹命中机会median35.74%、qsort18.98%、towers55.74%，rsort1.01%，multiply/vvadd为0。
 存活命中值逐笔与真实响应相同；机会不等于IPC。只做读填充+失效对store-heavy程序收益很低。
-下一步最小非阻塞原型；未新综合，不增加完整核心表行。详见[轨迹评估](experiments/dcache-trace.md)。
+下一步最小非阻塞原型；未新综合，不增加完整核心表行。
 
 ## 固定槽ROB分支查找与一小时累计（2026-10-25）
 
@@ -770,7 +767,7 @@ ROB32/PRF64/IQ8/LSQ16：W2/W1 IPC0.621226/0.558328，diagnose22,903.492 µm²/39
 两次Verilator编译线程池内部故障及统计等待超时日志均保留；单测CPU_UNIT_JOBS=1重跑通过，未改生产工具/约束。
 24输入仅ROB改变，7库/工具约束及实际容量核验，一次diag约9.92分钟；默认16不复用旧PPA。
 一小时相对ce32682累计W2 IPC+2.236%、W1+1.680%、Fmax+4.841%、面积+0.110%、W2 IPC×Fmax+7.185%。
-无opt/合main/推送；归档build/synth/rob_branch_match/，详见[ROB分支查找](experiments/rob-branch-match.md)。
+无opt/合main/推送；归档build/synth/rob_branch_match/。
 
 ## 空结果FIFO的load响应直通（2026-10-25）
 
@@ -781,14 +778,14 @@ ROB32/PRF64/IQ8/LSQ16：W2/W1 IPC0.621226/0.558328，diagnose22,865.599 µm²/36
 backend观测改沿前采样后，候选与原LSU均586/612通过；初次漏记失败日志保留，完整回归已从头重跑。
 24输入仅LSU改变、7库/工具约束与实际容量核对；一次diag，无opt/合main/推送，默认16不复用旧PPA。
 下一轮按当前关键链改写ROB分支查找/资格控制，争取减少旋转选择并保留本轮IPC。
-归档build/synth/load_response_bypass/，详见[load响应直通](experiments/load-response-bypass.md)。
+归档build/synth/load_response_bypass/。
 
 ## Load分段测量（2026-10-25，生产RTL不变）
 
 ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00～1.04拍，95.94%～100%在一拍写回。
 普通/统计答案、输入、周期与原有计数器不变，24生产输入hash核对；未新综合，不新增完整核心表行。
 下一轮评估空结果FIFO的响应直通，保留反压入队与取消；不把测量机会直接当成IPC收益。
-详见[load分段测量](experiments/load-latency.md)，归档build/load_latency_20261025/。
+归档build/load_latency_20261025/。
 
 ## 固定槽恢复网络（2026-10-25，独立面积候选）
 
@@ -801,7 +798,7 @@ ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00�
 频率不降目标未完全满足，当前压面积方向接受小幅频率代价，保留独立检查点。
 四组各19/19及全部周期不变、run_all ALL PASS；新ROB边界131698/131696项，普通/统计计数器同基线。
 一次diag约12.63分钟，24输入/7库/工具约束核对；默认/main不改，无opt。
-下一步按新统计分解load延迟，详见[恢复掩码实验](experiments/rob-recovery-masks.md)，归档build/synth/rob_recovery_masks/。
+下一步按新统计分解load延迟，归档build/synth/rob_recovery_masks/。
 
 ## 恢复RAT固定槽选择树（2026-10-25，保留独立检查点）
 
@@ -813,7 +810,7 @@ ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00�
 面积减少148.483 µm²（0.634%），频率/IPC保持不变；小幅改善，仍需继续压面积。
 四组各19/19及全部周期相同，run_all ALL PASS；新增恢复RAT参考先在原版通过，普通/统计计数器同基线。
 一次diagnose，24候选输入/7库/工具与约束核对；默认参数及main不改，无opt。
-用户已授权连续工作，后续继续恢复网络面积分析；详见[恢复RAT实验](experiments/rob-rat-tree.md)，归档build/synth/rob_rat_tree/。
+用户已授权连续工作，后续继续恢复网络面积分析；归档build/synth/rob_rat_tree/。
 
 ## ROB32固定槽完成匹配（2026-10-25，独立trial）
 
@@ -828,7 +825,7 @@ ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00�
 当前首条已转为ROB取消→LSU/CDB→分支资格→ROB/rename准入→前端I$，D端2.616 ns。
 四组（ROB32/默认ROB16 × W1/W2）各19/19、全部测试/perf周期不变，run_all ALL PASS；统计计数器逐项同原ROB32。
 一次diagnose，24候选输入hash（23不变、仅ROB改变）及7库/工具/约束核对；无opt/合main/推送。
-详见[ROB32固定匹配实验](experiments/rob32-fixed-match.md)，归档build/synth/rob32_fixed_match/。
+归档build/synth/rob32_fixed_match/。
 
 ## 窗口容量PPA对照（2026-10-25，三组完成）
 
@@ -846,7 +843,7 @@ ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00�
 第三组比第二组净吞吐仅再增约0.452%，面积再增2,357.396 µm²；暂不改默认，下一步优先32项ROB完成/恢复链。
 三组两档各19/19，W2普通/统计周期一致；最终run_all ALL PASS（包含新增LSQ32矩阵）。
 24个源码hash、显式宏配置、7个库hash、工具及SDC/ABC约束匹配；默认配置不变，无opt、合main或推送。
-只将已测IPC和PPA的配置加入完整核心表；详见[窗口PPA实验](experiments/ipc-window-ppa.md)。
+只将已测IPC和PPA的配置加入完整核心表。
 
 ## 前置测量：延迟与窗口敏感性（2026-10-25，仅仿真）
 
@@ -865,7 +862,7 @@ ce32682/ROB32 W2六项perf请求→响应均13拍，结果FIFO→写回约1.00�
 共26个配置×延迟点、312次逐例perf调用，普通/统计版答案/输入/周期一致；七个新容量组W2各19/19。
 前置扫描未改生产RTL；本轮已测PPA的三组见上节并加入完整核心表，其余仅IPC配置不加入。
 上述前置建议已完成：三组diagnose结果与当前判断见最上方PPA对照。
-完整交叉对照、逐例数据和口径见[延迟与窗口实验](experiments/ipc-sensitivity.md)，归档build/ipc_sensitivity_20261025/。
+归档build/ipc_sensitivity_20261025/。
 
 ## 分 benchmark（当前Booth候选 40ec8b8 与合并前 main 5a1d8d6）
 
@@ -924,7 +921,7 @@ W2/W1 IPC为 **0.5221 / 0.4988**；opt面积分项为组合13,126.199、时序5,
 W1/W2各19/19、run_all ALL PASS；24个源码输入、7个库文件和全部时序约束核对一致。
 2026-10-25已快进合入main，合并后代码与已验证分支一致。原main bc795ae保留在
 `main-before-freq-age-matrix-20261025`，当时默认diagnose/opt报告与该历史RTL的hash匹配。
-完整报告归档`build/synth/iq_age_matrix_opt_checkpoint/`；详见[同源opt及合并记录](experiments/iq-age-matrix-opt.md)。
+完整报告归档`build/synth/iq_age_matrix_opt_checkpoint/`。
 
 ## 分 benchmark（历史 main f4a0555，W1/W2）
 
@@ -961,7 +958,7 @@ W1/W2各19/19、run_all ALL PASS；24个源码输入、7个库文件和全部时
 ROB入口不足包含仅剩1槽（qsort21.36%、rsort29.43%），并不全是真正满16项，也不等于保证可回收的周期。
 当前load执行级消歧阻塞只占0～1.24%周期；本拍wake机会为1.35%～17.80%，实际收益还受数据前递与准入限制。
 下一步优先评估单槽接收机会、load依赖链延迟与窗口利用；分支和lane1候选资格作为后续测量方向。
-不同模块比例存在重叠，不能相加。完整阶段拆分、口径与原始数据见[当前main统计](experiments/main-stats-20261025.md)。
+不同模块比例存在重叠，不能相加。[统计工具及口径](../tools/perf_stats/README.md)
 
 ## ROB单槽接收候选（2026-10-25，未合main）
 
@@ -983,7 +980,7 @@ W2 IPC0.5221→0.5285（+1.217%），W1全部正确性/perf周期不变。
 
 候选普通/统计版周期相同，单槽接收机制已验证；qsort/rsort实际接收28,061/23,026次，其中无同拍提交13,185/17,416次。
 新统计应将“剩余不足两槽”与“满16项导致准入关闭”分开，不能沿用旧容量策略解释计数。
-详见[单槽接收实验](experiments/rob-single-slot.md)，报告与统计归档build/synth/rob_single_slot_candidate/。
+报告与统计归档build/synth/rob_single_slot_candidate/。
 
 ## ALU1按执行能力选指令候选（2026-10-25，未合main）
 
@@ -1003,7 +1000,6 @@ lane0保持原年龄优先；lane1在剩余的普通ALU候选中选最老项，�
 首条时序已转为a0源tag→PRF→ALU0→结果寄存器，D端2.419 ns，ROB控制链仍相邻。
 候选仿真器build/lane1_select_w{1,2}/sim，报告和统计build/synth/lane1_select_candidate/。
 本轮仅一次diagnose，无opt、未合main、未推送；main的456.12 MHz opt仍适用于原主线。
-详见[ALU1候选选择实验](experiments/lane1-select.md)。
 
 ## ALU1提前唤醒试验（2026-10-25，不采纳）
 
@@ -1016,7 +1012,7 @@ W1/W2各19/19、run_all ALL PASS，新增四档IQ参考1,245,951项通过，后�
 试验源码、仿真器、报告和统计归档build/synth/lane1_early_candidate/，不覆盖默认main或403.31版报告。
 恢复后仍采用W2/W1 IPC0.532763/0.499840、diagnose20,555.952 µm² /403.31 MHz的候选；main仍f4a0555。
 恢复后24个输入hash与403.31报告匹配，新增后端回归580/606项通过；完整测试沿用同源8cbb580记录。
-本轮无opt、未合main、未推送。详见[提前唤醒试验](experiments/lane1-early-wake.md)。
+本轮无opt、未合main、未推送。
 
 ## 无争用计算结果提示（2026-10-25，独立IPC候选）
 
@@ -1031,7 +1027,6 @@ diagnose **20,571.946 µm² /400.00 MHz**，面积+0.078%、频率-0.820%、诊�
 首次工具错误导致初次diag中断无report，保留interrupted目录；独立重启后完成一次diag。
 仿真器build/uncontended_wake_w{1,2}/sim，报告/源码/统计build/synth/uncontended_wake_candidate/。
 main仍f4a0555，默认main报告/仿真器及403.31版归档不改；本轮无opt、未合main、未推送。
-详见[无争用提示实验](experiments/uncontended-wake.md)。
 
 ## 历史主线：ALU 乘法器共享（2026-10-23）
 
@@ -1060,7 +1055,6 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 **验证策略：平时用 diagnose 筛选，积累到阶段检查点再跑 opt，避免频繁运行
 约半小时的 opt；同一时间只运行一项综合。** 本轮已完成，不追加 opt。
 
-详细结果和复现见 [乘法共享实验](experiments/alu-shared-mul.md)。
 以下历史记录保留测量时点的数据与结论；当前主线状态以上方“当前main”为准。
 
 > 数据来自本仓库 `make perf` / `make synth`。没有跑过的数字写“未验证”，
@@ -1211,9 +1205,9 @@ load/store 放入旧的 a0/a1 缓冲。优先做分析和方案设计，单次�
 | 2026-11-05 | `freq-query-four-r2-opt-20261105` / ee1fdba | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,850.346 (opt) | 484.619 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r3-opt-20261105` / 74abb00 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,839.134 (opt) | 487.387 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
 | 2026-11-05 | `freq-query-four-r4-opt-20261105` / 0c9c1b6 | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,602.282 (opt) | 510.214 (opt) | 三套新跑各19/19、六perf同周期；LSU／LSQ／后端专项通过；仅opt |
-| 2026-12-12 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results/ablation/prf-unbanked.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,636.006 (opt) | 494.925 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
-| 2026-12-12 | [最终报告消融：撤掉乘法末级前缀进位](../final-report/results/ablation/mul-plain-add.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,630.465 (opt) | 483.019 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
-| 2026-12-12 | [最终报告消融：关闭派发直通 ALU](../final-report/results/ablation/dispatch-no-alu-bypass.json) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.104179 | 32,703.336 (opt) | 499.025 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
+| 2026-12-12 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results.md#架构消融) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,636.006 (opt) | 494.925 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
+| 2026-12-12 | [最终报告消融：撤掉乘法末级前缀进位](../final-report/results.md#架构消融) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.105023 | 32,630.465 (opt) | 483.019 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
+| 2026-12-12 | [最终报告消融：关闭派发直通 ALU](../final-report/results.md#架构消融) | W2/32/64/8/2/16/1KB×2 + D$16KiB | 1.104179 | 32,703.336 (opt) | 499.025 (opt) | 独立消融，高 W2 19/19、六 perf 和改动模块专项通过 |
 
 P2 基线 opt 综合：comb 16,361.326、seq 5,648.117、SRAM 2,278.903 µm²，
 min period 17.8320 ns（目标 2 ns，WNS −15.8320 ns）。diagnose 为 25,025.438 µm²、
@@ -1456,9 +1450,9 @@ ALU，必须先确认 IPC 不低于 0.60。
 | 查询提频新第2轮：LSQ按查询槽位读取缓存年龄关系 | [opt核验](../build/three_hour_20261027/freq_query_owner_age_r2_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,850.346 | 484.619 |
 | 查询提频新第3轮：缓存年龄查询配合CDB提示专用相位寄存器 | [opt核验](../build/three_hour_20261027/freq_query_age_hint_phase_r3_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,839.134 | 487.387 |
 | 查询提频新第4轮：最优基线单独加入CDB提示相位复制 | [opt核验](../build/three_hour_20261027/freq_hint_phase_only_r4_20261105/opt-verification.json) | 1.105023 | 0.836251 | — | — | 32,602.282 | 510.214 |
-| 最终报告消融：撤掉 PRF 分组读口 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results/ablation/prf-unbanked.json) | 1.105023 | — | — | — | 32,636.006 | 494.925 |
-| 最终报告消融：撤掉乘法末级前缀进位 | [最终报告消融：撤掉乘法末级前缀进位](../final-report/results/ablation/mul-plain-add.json) | 1.105023 | — | — | — | 32,630.465 | 483.019 |
-| 最终报告消融：关闭派发直通 ALU | [最终报告消融：关闭派发直通 ALU](../final-report/results/ablation/dispatch-no-alu-bypass.json) | 1.104179 | — | — | — | 32,703.336 | 499.025 |
+| 最终报告消融：撤掉 PRF 分组读口 | [最终报告消融：撤掉 PRF 分组读口](../final-report/results.md#架构消融) | 1.105023 | — | — | — | 32,636.006 | 494.925 |
+| 最终报告消融：撤掉乘法末级前缀进位 | [最终报告消融：撤掉乘法末级前缀进位](../final-report/results.md#架构消融) | 1.105023 | — | — | — | 32,630.465 | 483.019 |
+| 最终报告消融：关闭派发直通 ALU | [最终报告消融：关闭派发直通 ALU](../final-report/results.md#架构消融) | 1.104179 | — | — | — | 32,703.336 | 499.025 |
 
 “—”表示对应配置、对应模式没有同源实测数据；不将历史main或其他候选的数据填入该项。
 
@@ -1893,7 +1887,7 @@ squash recovery 两级化的两版实验（Fmax +1.9% / +4.0%，IPC -1.8%）未�
 same-cycle push/squash 覆盖 bug（`36e4302`，已合入 `main`）。IQ/PRF 分开
 实验达到 **Fmax +29.8%（70.04 MHz）**，但暴露 load/store issue 循环等待，
 6 个 case 死锁；WIP 分支 `feat/pipeline-iq`（`9a7f9ff`）保留作 replay
-重构参考。完整记录见 `docs/experiments/freq-log.md`。
+重构参考。
 
 ## 参数扫描与 ROB16 修复（2026-10-22）
 
@@ -1915,8 +1909,8 @@ same-cycle push/squash 覆盖 bug（`36e4302`，已合入 `main`）。IQ/PRF 分
 1. **LSQ=16 是 ROB16 配置下恢复 IPC 的关键**：C2 比 B2 多 +0.039 IPC，
    代价是 LSQ 面积约 +1.17k。
 2. **C2 在 20.3k 面积下保持 0.631 IPC**，是当前最接近阶段 2 面积门槛的
-   可用配置；但距 18k 仍差约 2.26k，且 IPC 距 0.845 很远。C2 的完整
-   实验档与复现命令见 `docs/configs/c2-area.md`。
+   可用配置，距 18k 仍差约 2.26k，IPC 也低于 0.845。
+   [C2 配置与综合结果](#默认切回-c2-面积档1e99cc8)
 3. **C3 已接近 18k，但 IPC 只有 0.5917**，低于阶段 1 的 0.6；单纯压参数
    无法同时满足面积和 IPC。
 4. `ROB=32 + PRF=48` 会发生资源型死锁：32 个 ROB 在飞表项加上 32 个

@@ -11,7 +11,7 @@
 | `opt` 估计最高频率 | **510.214 MHz** |
 | `opt` 总面积（含 SRAM） | **32,602.282 µm²** |
 
-性能仿真使用课程默认的 10 周期外部内存延迟，综合采用 `opt` 模式和 2.0 ns 目标周期。表中数据来自高性能标签 `main-freq-510-opt-20261105` 的验收记录，按课程评分标准对应 **104 分**。 [基线数据](final-report/baseline.json) · [课程评分标准](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md#评分标准与时间安排)
+性能仿真使用课程默认的 10 周期外部内存延迟，综合采用 `opt` 模式和 2.0 ns 目标周期。表中数据来自高性能标签 `main-freq-510-opt-20261105` 的验收记录，按课程评分标准对应 **104 分**。 [实测性能与面积分项](final-report/report.md#3-验证方法与最终性能) · [课程评分标准](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md#评分标准与时间安排)
 
 `main` 的默认构建已恢复为 `1d65d0a` 验收配置，24 项综合输入与 510 MHz 复测逐项一致。 [主线恢复记录](docs/perf-log.md#主线恢复到-510-mhz-配置)
 
@@ -68,6 +68,6 @@ make perf MAX_CYCLES=50000000 SIM="$PWD/build/sim"
 
 - **源码与接口。** 正式构建从 `verilog/` 的文件清单进入，前后端接口和 SRAM 模型有独立说明。 [RTL 清单](verilog/filelist.f) · [接口说明](docs/interface.md) · [SRAM 说明](docs/sram.md)
 - **测试。** `test/` 包含模块回归，`testcases/` 子模块包含课程整核用例和性能基准。 [模块回归入口](test/run_all.sh) · [子模块配置](.gitmodules)
-- **正式实验。** `final-report/` 保存报告、参数敏感度和架构消融数据。 [实验报告](final-report/report.md) · [结果汇总](final-report/results.md) · [复现说明](final-report/README.md)
-- **开发记录。** `docs/` 保存各轮优化的测量和取舍，`review/` 保存后端阅读资料。 [性能日志](docs/perf-log.md) · [实验记录](docs/experiments) · [后端阅读计划](review/backend_7day_plan.md)
+- **正式实验。** `final-report/` 保存报告、参数敏感度和架构消融数据。 [实验报告](final-report/report.md) · [结果汇总](final-report/results.md)
+- **开发记录。** 性能日志汇总优化测量与取舍。 [性能日志](docs/perf-log.md)
 - 课程文档提供评测接口、工具使用方法和评分规则。 [中文](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-ZH.md) · [English](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/blob/302f0cf3cccdaa5de084a2120e0d950c663e4cf5/README-EN.md)

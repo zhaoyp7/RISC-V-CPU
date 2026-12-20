@@ -310,7 +310,7 @@ load 的 ROB 完成仍只由实际 CDB 结果通知，不在接收时提前 comp
 store 地址预填 / 数据填入仍在接收拍执行，前者保留 IQ 表项，后者才完成。
 load 内存 valid 独立于 ready，等待 ready 时地址稳定；查询 / 在途 / 结果
 均携带 seq 处理 squash。在途与结果队列共同预留 LDQ_DEPTH 个结果容量。
-详情见 `docs/plan/memory-query-pipeline.md`，该实验尚未合入 main。
+[访存查询分级实验数据](perf-log.md#分-benchmarkload-查询分级历史检查点)
 
 ### LSQ 内部查询快照握手（频率实验分支）
 
