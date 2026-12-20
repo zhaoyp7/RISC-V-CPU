@@ -3,8 +3,8 @@
 //
 // 组成：
 //   - 两份 I-Cache（分别服务 PC 和 PC+4，各自有 refill 口）；
-//   - 每拍最多取两条连续指令，按地址 bit 2 路由到各 bank；
-//   - BPU 在取指请求侧通过两个读口查询同一组表，预测 taken 时下一拍
+//   - 每拍最多取两条连续指令；PC 为奇数（pc[2]=1）时只取一条，下一拍对齐；
+//   - BPU 在取指请求侧查询（两个只读副本，更新口相同），预测 taken 时下一拍
 //     直接切目标，不等译码；
 //   - decoded-uop FIFO 吸收 rename/后端反压，W=1/2 都能连续送出。
 //
@@ -15,7 +15,7 @@
 module frontend_ooo #(
   parameter integer W      = `CPU_ISSUE_WIDTH,
   parameter integer FDEPTH = 8,
-  parameter integer LOCAL_HISTORY_BITS = 3,
+  parameter integer LOCAL_HISTORY_BITS=0,
   parameter integer WORD_BANKING = 0
 ) (
   input  logic        clk,
@@ -92,7 +92,7 @@ module frontend_ooo #(
     end
   end
 
-  bpu #(.LH_BITS(LOCAL_HISTORY_BITS)) u_bpu (
+  bpu #(.LOCAL_HISTORY_BITS(LOCAL_HISTORY_BITS)) u_bpu (
     .clk             (clk),
     .reset           (reset),
     .fetch_pc        (pc_q),
@@ -244,6 +244,7 @@ module frontend_ooo #(
     .clk               (clk),
     .reset             (reset),
     .flush             (redirect_valid),
+    .discard           (1'b0),
     .fetch_valid       (fetch_fire && (!WORD_BANKING || !pc_q[2] || use2)),
     .fetch_pc          (WORD_BANKING && pc_q[2] ? pc1 : pc_q),
     .fetch_ready       (fetch_ready0),
@@ -266,6 +267,7 @@ module frontend_ooo #(
     .clk               (clk),
     .reset             (reset),
     .flush             (redirect_valid),
+    .discard           (1'b0),
     .fetch_valid       (fetch_fire && ((WORD_BANKING && pc_q[2]) || use2)),
     .fetch_pc          (WORD_BANKING && pc_q[2] ? pc_q : pc1),
     .fetch_ready       (fetch_ready1),

@@ -2,6 +2,7 @@ module icache_hit_bypass_top (
   input  logic        clk,
   input  logic        reset,
   input  logic        flush,          // 重定向/冲刷，单拍有效，最高优先级
+  input  logic        discard,        // 只清年轻项，不压制当前 resp
 
   // 前端取指请求
   input  logic        fetch_valid,

@@ -15,7 +15,8 @@
 
 module rob #(
   parameter integer W     = `CPU_ISSUE_WIDTH,
-  parameter integer DEPTH = `CPU_ROB_DEPTH
+  parameter integer DEPTH = `CPU_ROB_DEPTH,
+  parameter integer BRANCH_PC_FROM_UPDATE = 0
 ) (
   input  logic        clk,
   input  logic        reset,
@@ -149,7 +150,7 @@ module rob #(
   logic          br_mispredict;
   integer        br_age_i;
   logic br_pred_taken_c, br_uncond_c;
-  logic [31:0] br_pred_target_c;
+  logic [31:0] br_pred_target_c, br_pc_c;
   wire [DEPTH-1:0] br_match, br_pick;
   for (genvar s = 0; s < DEPTH; s = s + 1) begin : gen_branch_match
     assign br_match[s] = entry_valid[s] && entry_control[s] &&
@@ -162,15 +163,22 @@ module rob #(
     br_idx = '0;
     br_pred_taken_c = 1'b0;
     br_pred_target_c = '0;
+    br_pc_c = (BRANCH_PC_FROM_UPDATE != 0) ? br_update_pc : '0;
     br_uncond_c = 1'b0;
+    // Fixed physical slots; the one-hot winner is the youngest matching
+    // control uop, including duplicate-tag interface cases across wrap.
     for (i_br = 0; i_br < DEPTH; i_br = i_br + 1) begin
       br_idx = br_idx | (RW'(i_br) & {RW{br_pick[i_br]}});
       br_pred_taken_c = br_pred_taken_c | (entry_pred_taken[i_br] && br_pick[i_br]);
       br_pred_target_c = br_pred_target_c | (entry_pred_tgt[i_br] & {32{br_pick[i_br]}});
+      if (BRANCH_PC_FROM_UPDATE == 0)
+        br_pc_c = br_pc_c | (entry_pc[i_br] & {32{br_pick[i_br]}});
       br_uncond_c = br_uncond_c | (entry_uncond[i_br] && br_pick[i_br]);
     end
     br_found = |br_match;
     br_age_i = br_found ? 32'(RW'(br_idx - head)) : 0;
+    // Prediction payload can settle before late branch issue qualification.
+    // Only flush/update outputs are qualified by br_update_valid below.
     br_mispredict = (br_update_taken != br_pred_taken_c) ||
                     (br_update_taken && (br_update_target != br_pred_target_c));
   end
@@ -181,7 +189,7 @@ module rob #(
   assign br_update_uncond = br_update_valid && br_found && br_uncond_c;
   assign redirect_valid = flush_young;
   assign redirect_pc_c  = br_update_taken ? br_update_target :
-                          (br_update_pc + 32'd4);
+                          (br_pc_c + 32'd4);
   assign redirect_pc     = redirect_pc_c;
 
   // ---- 提交选择 ------------------------------------------------------------
@@ -198,7 +206,9 @@ module rob #(
     .halt         (commit_halt_int)
   );
 
-  // 分支猜错后，先让 rename 把寄存器映射和空闲表恢复好，ROB 等恢复完成再继续提交。
+  // recover_valid 拍 rename 正在整体装载恢复快照，会忽略 commit 反馈；
+  // ROB 必须同拍停止提交，否则老表项的 crat/free 更新会丢失，ROB16 下
+  // 会累积 tag 泄漏并最终死锁。
   assign commit_valid = commit_valid_int & {W{!flush_young && !recover_valid}};
   assign commit_halt  = commit_halt_int && !flush_young && !recover_valid;
 
@@ -240,16 +250,20 @@ module rob #(
     end
   end
 
-  // ---- 分支恢复 ------------------------------------------------------------
-  // 从已提交映射 crat 和留下来的 ROB 指令重建整张表
+  // ---- 空闲/忙碌掩码（恢复用） --------------------------------------------
   logic [`CPU_PRF_SIZE-1:0] free_mask_c;
   logic [`CPU_PRF_SIZE-1:0] busy_mask_c;
   logic [`CPU_PRF_SIZE-1:0] done_now_mask;
   logic [LW-1:0]            lsq_ptr_c;
   logic [32*PW-1:0]         recover_rat_c;
 
-  // 保留误预测分支及之前的有效指令。
-  // 每个架构寄存器 x0 到 x31 各建一棵选择树，找出仍保留的最后一次写入。
+  // 恢复时的 RAT：从已提交 crat 出发，按程序序重放 branch 及更老的
+  // 在飞表项。仅靠 crat 会丢失尚未提交的 branch 自身 rd 映射（例如
+  // jalr 写 ra），导致恢复后重新取指的指令读到旧物理寄存器。
+  // Fixed physical leaves avoid rotating rd/tag arrays and dynamic writes
+  // into the packed RAT. Age order is (wrapped, physical slot), where slots
+  // below head are younger than slots at/above head. A balanced tree selects
+  // the youngest surviving writer independently for each architectural rd.
   localparam integer RAT_LEAVES = 1 << $clog2(DEPTH);
   wire [DEPTH-1:0] recovery_keep, recovery_live;
   wire [DEPTH-1:0] rat_writer, rat_wrapped;
@@ -289,8 +303,8 @@ module rob #(
     assign recover_rat_c[rd*PW +: PW] = gen_node[1].valid ? gen_node[1].tag : crat[rd];
   end
 
-  // 物理编号被 crat 或保留指令占用时不可分配，包括只用于标识完成的编号。
-  // 保留指令尚未完成时，将它的编号标为忙。
+  // Compare each constant physical tag against fixed slots. Both occupancy
+  // masks share tag equality; reg_we=0 uops still own their completion tags.
   assign free_mask_c[0] = 1'b0;
   assign busy_mask_c[0] = 1'b0;
   for (genvar tag = 1; tag < `CPU_PRF_SIZE; tag = tag + 1) begin : gen_recover_mask
@@ -307,7 +321,8 @@ module rob #(
     assign busy_mask_c[tag] = |pending_match;
   end
 
-  // 按相同的程序顺序找到保留的最后一条访存指令，取其 LSQ 编号的下一号。
+  // Youngest surviving memory uop, using the same circular slot order as RAT.
+  // Select its raw LSQ id first so pointer increment/wrap is computed once.
   for (genvar n = 1; n < 2*RAT_LEAVES; n = n + 1) begin : gen_recover_lsq
     wire valid, wrapped;
     wire [LW-1:0] id;
@@ -343,7 +358,7 @@ module rob #(
       if (commit_valid[i_commit_cnt]) n_commit = n_commit + 1'b1;
   end
 
-  // 入队容量按当前已占用的槽位计算，本拍提交腾出的槽位下拍可用。
+  // Prefix capacity from registered occupancy only; no same-cycle commit credit.
   for (genvar lane = 0; lane < W; lane = lane + 1) begin : gen_input_capacity
     assign in_capacity[lane] = (count + lane < DEPTH);
   end
@@ -351,10 +366,11 @@ module rob #(
                     (count < DEPTH);
 
   // ---- 完成搜索（固定物理槽比较，保持最年轻命中优先）---------------------
-  // 预处理 later_slot，根据当前 head 算出槽位的先后关系
   wire [DEPTH-1:0] later_slot [0:DEPTH-1];
   for (genvar i = 0; i < DEPTH; i = i + 1) begin : gen_completion_order
     for (genvar j = 0; j < DEPTH; j = j + 1) begin : gen_later
+      // 从head开始的环形顺序：先[head,DEPTH)，再[0,head)。
+      // 不旋转表项数据；只由寄存head提前计算哪些固定槽位更年轻。
       if (j > i) begin : gen_above
         assign later_slot[i][j] = (head <= i) || (head > j);
       end else if (j < i) begin : gen_below
@@ -365,7 +381,6 @@ module rob #(
     end
   end
 
-  // CDB 和 complete 各路再并行用 tag 查找本拍收到完成通知的 ROB 槽位。
   wire [DEPTH-1:0] cdb_match [0:R-1];
   wire [DEPTH-1:0] cdb_pick [0:R-1];
   wire [R-1:0] cdb_hit;
@@ -392,11 +407,11 @@ module rob #(
     end
   end
 
-  // done_now_mask 表示那些物理编号被使用结束了，可以清掉busy
   integer r_mask, l_mask;
   always_comb begin
     done_now_mask = '0;
     for (r_mask = 0; r_mask < R; r_mask = r_mask + 1) begin
+      // hit保证选中表项的dest_tag等于广播tag，不必编码索引再读一次tag。
       if (cdb_valid[r_mask] && cdb_hit[r_mask] &&
           (cdb_tag[r_mask*PW +: PW] != '0))
         done_now_mask[cdb_tag[r_mask*PW +: PW]] = 1'b1;
@@ -428,7 +443,7 @@ module rob #(
       recover_valid  <= 1'b0;
       squash_valid   <= 1'b0;
 
-      // 标记已完成的格子
+      // 完成广播直接使用one-hot命中写固定槽位，valid只在状态更新处门控。
       for (r_cmp = 0; r_cmp < R; r_cmp = r_cmp + 1) begin
         for (i_done = 0; i_done < DEPTH; i_done = i_done + 1) begin
           if (cdb_valid[r_cmp] && cdb_pick[r_cmp][i_done]) begin
@@ -452,7 +467,7 @@ module rob #(
       end
 
       if (flush_young) begin
-        // 如果误预测，沿着分支位置把 ROB 截短
+        // 冲刷比分支更年轻的表项；分支及更老的保留
         for (i_flush = 0; i_flush < DEPTH; i_flush = i_flush + 1) begin
           if (!recovery_keep[i_flush])
             entry_valid[i_flush] <= 1'b0;
@@ -466,7 +481,7 @@ module rob #(
         squash_valid      <= 1'b1;
         squash_rob_idx    <= br_idx;
       end else begin
-        // 正常工作，队首提交、队尾入队
+        // 提交出队 + commit RAT
         if (|commit_valid) begin
           for (i_ff = 0; i_ff < W; i_ff = i_ff + 1) begin
             i_alloc_idx = (head + i_ff) & MASK;
@@ -520,9 +535,11 @@ module rob #(
   end
 
 `ifndef SYNTHESIS
-  // The execution unit must supply the PC of the matched ROB entry.
+  // The integrated backend supplies the PC of this same resolved uop.
+  // Keep the stored copy observable for simulation/trace and validate that
+  // opting into the narrower production path never changes redirection.
   always_ff @(posedge clk) begin
-    if (!reset && br_update_valid && br_found &&
+    if (!reset && BRANCH_PC_FROM_UPDATE && br_update_valid && br_found &&
         br_update_pc != entry_pc[br_idx])
       $fatal(1, "ROB branch update PC mismatch: update=%08x stored=%08x", br_update_pc, entry_pc[br_idx]);
   end
@@ -543,7 +560,7 @@ module rob #(
       if (flush_young)
         $display("[ROB_FLUSH] t=%0t br_idx=%0d br_age=%0d recover=%0b redirect=%08x squash=%0b",
                  $time, br_idx, br_age_i, recover_valid,
-                 redirect_pc,
+                 br_update_taken ? br_update_target : (br_pc_c + 32'd4),
                  squash_valid);
       if (recover_valid)
         $display("[ROB_RECOVER] t=%0t free=%016x busy=%016x", $time,
